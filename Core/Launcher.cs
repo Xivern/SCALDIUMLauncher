@@ -1,64 +1,35 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Text;
+using LauncherMinecraftConsoleVersion.Minecraft;
 
 namespace LauncherMinecraftConsoleVersion.Core
 {
+    /// <summary>
+    /// Représente le launcher de Minecraft et gère l'affichage du menu et les interactions avec l'utilisateur.
+    /// </summary>
     public class Launcher
     {
+        #region Champs Privés
+        private bool _launcherOuvert = true;
+
+        private VersionManager _versionManager = new VersionManager();
+        #endregion
+
+        /// <summary>
+        /// Lance le launcher et gère l'affichage du menu et les interactions avec l'utilisateur.
+        /// </summary>
         public void Run()
         {
-            bool launcherOuvert = true;
-
-            while (launcherOuvert)
+            while (_launcherOuvert)
             {
                 Console.Clear();
 
-                Console.WriteLine("===============================");
-                Console.WriteLine("       SCALDIUM Launcher       ");
-                Console.WriteLine("===============================");
-                Console.WriteLine();
+                AfficherMenu();
 
-                Console.WriteLine("1. Afficher les versions");
-                Console.WriteLine("2. Choisir une version");
-                Console.WriteLine("3. Lancer Minecraft");
-                Console.WriteLine("4. Quitter");
+                string? choix = LireChoix();
 
-                Console.WriteLine();
-                Console.Write("Votre choix : ");
+                TraiterChoix(choix);
 
-                string? choix = Console.ReadLine();
-
-                Console.WriteLine();
-
-                switch (choix)
-                {
-                    case "1":
-                        Console.WriteLine("Versions disponibles :");
-                        Console.WriteLine("- 1.21.8");
-                        Console.WriteLine("- 1.21.5");
-                        Console.WriteLine("- 1.20.1");
-                        break;
-
-                    case "2":
-                        Console.WriteLine("Sélection d'une version...");
-                        break;
-
-                    case "3":
-                        Console.WriteLine("Lancement de Minecraft...");
-                        break;
-
-                    case "4":
-                        launcherOuvert = false;
-                        Console.WriteLine("Fermeture du launcher...");
-                        break;
-
-                    default:
-                        Console.WriteLine("Choix invalide.");
-                        break;
-                }
-
-                if (launcherOuvert)
+                if (_launcherOuvert)
                 {
                     Console.WriteLine();
                     Console.WriteLine("Appuyez sur une touche pour continuer...");
@@ -66,5 +37,80 @@ namespace LauncherMinecraftConsoleVersion.Core
                 }
             }
         }
+
+        /// <summary>
+        /// Affiche le menu principal du launcher dans la console.
+        /// </summary>
+        private void AfficherMenu()
+        {
+            Console.WriteLine("===============================");
+            Console.WriteLine("       SCALDIUM Launcher       ");
+            Console.WriteLine("===============================");
+            Console.WriteLine();
+
+            Console.WriteLine("1. Afficher les versions");
+            Console.WriteLine("2. Choisir une version");
+            Console.WriteLine("3. Lancer Minecraft");
+            Console.WriteLine("4. Quitter");
+
+            Console.WriteLine();
+            Console.Write("Votre choix : ");
+        }
+
+        /// <summary>
+        /// Lit le choix de l'utilisateur depuis la console.
+        /// </summary>
+        /// <returns>Le choix de l'utilisateur.</returns>
+        private string? LireChoix()
+        {
+            return Console.ReadLine();
+        }
+
+        /// <summary>
+        /// Traite le choix de l'utilisateur en fonction de l'option sélectionnée dans le menu.
+        /// </summary>
+        /// <param name="choix">Le choix de l'utilisateur.</param>
+        private void TraiterChoix(string? choix)
+        {
+            switch (choix)
+            {
+                case "1":
+                    AfficherVersions();
+                    break;
+
+                case "2":
+                    Console.WriteLine("Sélection d'une version...");
+                    break;
+
+                case "3":
+                    Console.WriteLine("Lancement de Minecraft...");
+                    break;
+
+                case "4":
+                    _launcherOuvert = false;
+                    Console.WriteLine("Fermeture du launcher...");
+                    break;
+
+                default:
+                    Console.WriteLine("Choix invalide.");
+                    break;
+            }
+        }
+
+        /// <summary>
+        /// Affiche les versions disponibles de Minecraft dans la console.
+        /// </summary>
+        private void AfficherVersions()
+        {
+            Console.WriteLine("Versions disponibles :");
+
+            IReadOnlyList<MinecraftVersion> versions = _versionManager.GetVersions();
+
+            foreach (MinecraftVersion version in versions)
+            {
+                Console.WriteLine($"- {version.Id}");
+            }
+        }
     }
 }
+
