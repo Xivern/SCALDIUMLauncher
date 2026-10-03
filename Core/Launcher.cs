@@ -10,10 +10,9 @@ namespace LauncherMinecraftConsoleVersion.Core
     {
         #region Champs Privés
         private bool _launcherOuvert = true;
-
-        private VersionManager _versionManager = new VersionManager();
-
         private MinecraftVersion? _versionSelectionnee;
+
+        private VersionManager _versionManager = new VersionManager();        
         #endregion
 
         /// <summary>
@@ -48,6 +47,10 @@ namespace LauncherMinecraftConsoleVersion.Core
             Console.WriteLine("===============================");
             Console.WriteLine("       SCALDIUM Launcher       ");
             Console.WriteLine("===============================");
+            Console.WriteLine();
+
+            AfficherVersionSelectionnee();
+
             Console.WriteLine();
 
             Console.WriteLine("1. Afficher les versions");
@@ -85,7 +88,7 @@ namespace LauncherMinecraftConsoleVersion.Core
                     break;
 
                 case "3":
-                    Console.WriteLine("Lancement de Minecraft...");
+                    LancerMinecraft();
                     break;
 
                 case "4":
@@ -96,6 +99,21 @@ namespace LauncherMinecraftConsoleVersion.Core
                 default:
                     Console.WriteLine("Choix invalide.");
                     break;
+            }
+        }
+
+        /// <summary>
+        /// Affiche la version de Minecraft actuellement sélectionnée dans la console.
+        /// </summary>
+        private void AfficherVersionSelectionnee()
+        {
+            if (_versionSelectionnee is null)
+            {
+                Console.WriteLine("Version sélectionnée : Aucune");
+            }
+            else
+            {
+                Console.WriteLine($"Version sélectionnée : {_versionSelectionnee.Id}");
             }
         }
 
@@ -153,6 +171,21 @@ namespace LauncherMinecraftConsoleVersion.Core
             else
             {
                 Console.WriteLine("Veuillez entrer un nombre.");
+            }
+        }
+
+        /// <summary>
+        /// Lance Minecraft avec la version sélectionnée. Si aucune version n'est sélectionnée, affiche un message d'erreur.
+        /// </summary>
+        private void LancerMinecraft()
+        {
+            if (_versionSelectionnee is null)
+            {
+                Console.WriteLine("Veuillez sélectionner une version avant de lancer Minecraft.");
+            }
+            else
+            {
+                Console.WriteLine($"Lancement de Minecraft {_versionSelectionnee.Id}...");
             }
         }
     }
