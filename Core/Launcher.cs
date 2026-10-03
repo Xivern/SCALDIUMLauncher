@@ -12,6 +12,8 @@ namespace LauncherMinecraftConsoleVersion.Core
         private bool _launcherOuvert = true;
 
         private VersionManager _versionManager = new VersionManager();
+
+        private MinecraftVersion? _versionSelectionnee;
         #endregion
 
         /// <summary>
@@ -79,7 +81,7 @@ namespace LauncherMinecraftConsoleVersion.Core
                     break;
 
                 case "2":
-                    Console.WriteLine("Sélection d'une version...");
+                    ChoisirVersion();
                     break;
 
                 case "3":
@@ -111,6 +113,47 @@ namespace LauncherMinecraftConsoleVersion.Core
                 Console.WriteLine($"- {version.Id}");
             }
         }
+
+        /// <summary>
+        /// Permet à l'utilisateur de choisir une version de Minecraft parmi les versions disponibles.
+        /// </summary>
+        private void ChoisirVersion()
+        {
+            IReadOnlyList<MinecraftVersion> versions = _versionManager.GetVersions();
+
+            Console.WriteLine("Choisissez une version :");
+            Console.WriteLine();
+
+            for (int i = 0; i < versions.Count; i++)
+            {
+                Console.WriteLine($"{i + 1}. {versions[i].Id}");
+            }
+
+            Console.WriteLine();
+            Console.Write("Votre choix : ");
+
+            string? choix = Console.ReadLine();
+
+            if (int.TryParse(choix, out int numero))
+            {
+                if (numero >= 1 && numero <= versions.Count)
+                {
+                    _versionSelectionnee = versions[numero - 1];
+
+                    Console.WriteLine();
+                    Console.WriteLine(
+                        $"Version sélectionnée : {_versionSelectionnee.Id}"
+                    );
+                }
+                else
+                {
+                    Console.WriteLine("Numéro de version invalide.");
+                }
+            }
+            else
+            {
+                Console.WriteLine("Veuillez entrer un nombre.");
+            }
+        }
     }
 }
-
