@@ -6,22 +6,41 @@ namespace LauncherMinecraftConsoleVersion.Java
     public class JavaManager
     {
         /// <summary>
-        /// Vérifie si Java est disponible sur le système.
+        /// Version de Java détectée sur le système.
         /// </summary>
-        /// <returns>True si Java est disponible, false sinon.</returns>
-        public bool IsJavaAvailable()
+        public string? Version { get; private set; }
+
+        /// <summary>
+        /// Vérifie si Java est installé sur le système et récupère sa version.
+        /// </summary>
+        /// <returns>True si Java a été détecté, false sinon.</returns>
+        public bool TryDetectJava()
         {
             ProcessStartInfo startInfo = new ProcessStartInfo();
 
             startInfo.FileName = "java";
             startInfo.Arguments = "-version";
+            startInfo.RedirectStandardError = true;
 
             try
             {
-                Process.Start(startInfo);
+                Process? process = Process.Start(startInfo);
+
+                // Vérifie si le processus a été lancé avec succès
+                if (process == null)
+                {
+                    return false;
+                }
+                string sortie = process.StandardError.ReadToEnd();
+
+                //Récupère la version de Java à partir de la sortie de la commande
+                int debutVersion = sortie.IndexOf('"') + 1;
+                int finVersion = sortie.IndexOf('"', debutVersion);
+                Version = sortie.Substring(debutVersion, finVersion - debutVersion);
+
                 return true;
             }
-            catch(Exception e)
+            catch (Exception e)
             {
                 Console.WriteLine($"Erreur lors du lancement de Java : {e.Message}");
                 return false;

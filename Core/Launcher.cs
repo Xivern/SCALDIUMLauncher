@@ -191,17 +191,15 @@ namespace LauncherMinecraftConsoleVersion.Core
             // Création de la configuration de lancement avec la version sélectionnée
             LaunchConfiguration configuration = new LaunchConfiguration(_versionSelectionnee);
 
-            // Vérifie si Java est disponible
-            bool javaDisponible = _javaManager.IsJavaAvailable();
+            bool javaTrouve = _javaManager.TryDetectJava();
 
-            if (!javaDisponible)
+            if (!javaTrouve)
             {
                 Console.WriteLine("Java n'est pas disponible.");
                 return;
             }
 
-            Console.WriteLine("Java est disponible.");
-
+            Console.WriteLine($"Java détecté : {_javaManager.Version}");
             Console.WriteLine($"Lancement de Minecraft {configuration.Version.Id}...");
         }
     }
