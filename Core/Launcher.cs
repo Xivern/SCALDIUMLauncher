@@ -1,5 +1,6 @@
 ﻿using System;
 using LauncherMinecraftConsoleVersion.Minecraft;
+using LauncherMinecraftConsoleVersion.Java;
 
 namespace LauncherMinecraftConsoleVersion.Core
 {
@@ -10,9 +11,10 @@ namespace LauncherMinecraftConsoleVersion.Core
     {
         #region Champs Privés
         private bool _launcherOuvert = true;
-        private MinecraftVersion? _versionSelectionnee;
 
-        private VersionManager _versionManager = new VersionManager();        
+        private VersionManager _versionManager = new VersionManager();      // Instance de VersionManager pour gérer les versions de Minecraft
+        private JavaManager _javaManager = new JavaManager();               // Instance de JavaManager pour gérer Java
+
         #endregion
 
         /// <summary>
@@ -107,14 +109,7 @@ namespace LauncherMinecraftConsoleVersion.Core
         /// </summary>
         private void AfficherVersionSelectionnee()
         {
-            if (_versionSelectionnee is null)
-            {
-                Console.WriteLine("Version sélectionnée : Aucune");
-            }
-            else
-            {
-                Console.WriteLine($"Version sélectionnée : {_versionSelectionnee.Id}");
-            }
+            Console.WriteLine($"Version sélectionnée : {_versionManager.SelectedVersion.Id}");
         }
 
         /// <summary>
@@ -156,12 +151,10 @@ namespace LauncherMinecraftConsoleVersion.Core
             {
                 if (numero >= 1 && numero <= versions.Count)
                 {
-                    _versionSelectionnee = versions[numero - 1];
+                    _versionManager.SelectVersion(versions[numero - 1]);
 
                     Console.WriteLine();
-                    Console.WriteLine(
-                        $"Version sélectionnée : {_versionSelectionnee.Id}"
-                    );
+                    Console.WriteLine($"Version sélectionnée : {_versionManager.SelectedVersion.Id}");
                 }
                 else
                 {
@@ -175,18 +168,30 @@ namespace LauncherMinecraftConsoleVersion.Core
         }
 
         /// <summary>
-        /// Lance Minecraft avec la version sélectionnée. Si aucune version n'est sélectionnée, affiche un message d'erreur.
+        /// Lance Minecraft avec la version actuellement sélectionnée.
         /// </summary>
         private void LancerMinecraft()
         {
-            if (_versionSelectionnee is null)
+            Console.WriteLine(" ===============================================================");
+            Console.WriteLine(" | Lancement de Minecraft avec la version sélectionnée...      |");
+            Console.WriteLine(" ===============================================================");
+            Console.WriteLine();
+
+            // Vérifie si Java est disponible
+            if (!_javaManager.TryDetectJava())
             {
-                Console.WriteLine("Veuillez sélectionner une version avant de lancer Minecraft.");
+                Console.WriteLine("Java n'est pas disponible.");
+                return;
             }
-            else
-            {
-                Console.WriteLine($"Lancement de Minecraft {_versionSelectionnee.Id}...");
-            }
+            
+            Console.WriteLine($"> Version de Java détectée : {_javaManager.Version}");
+
+            // Création de la configuration de lancement avec la version sélectionnée
+            LaunchConfiguration configuration = new LaunchConfiguration(_versionManager.SelectedVersion, 4096);
+
+            Console.WriteLine($"> Lancement de Minecraft : \n " +
+                $"- Version : {configuration.Version.Id}\n " +
+                $"- Mémoire maximale : {configuration.MaximumMemory} Mo");
         }
     }
 }
