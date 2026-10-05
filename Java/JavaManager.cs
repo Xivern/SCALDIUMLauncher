@@ -32,10 +32,25 @@ namespace LauncherMinecraftConsoleVersion.Java
                     return false;
                 }
                 string sortie = process.StandardError.ReadToEnd();
+                process.WaitForExit();
 
-                //Récupère la version de Java à partir de la sortie de la commande
-                int debutVersion = sortie.IndexOf('"') + 1;
+                int debutGuillemet = sortie.IndexOf('"');
+
+                // Vérifie si le guillemet ouvrant a été trouvé
+                if (debutGuillemet == -1)
+                {
+                    return false;
+                }
+
+                int debutVersion = debutGuillemet + 1;
                 int finVersion = sortie.IndexOf('"', debutVersion);
+
+                // Vérifie si le guillemet fermant a été trouvé
+                if (finVersion == -1)
+                {
+                    return false;
+                }
+
                 Version = sortie.Substring(debutVersion, finVersion - debutVersion);
 
                 return true;

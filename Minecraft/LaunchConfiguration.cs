@@ -8,9 +8,12 @@ namespace LauncherMinecraftConsoleVersion.Minecraft
     {
         public MinecraftVersion Version { get; }
 
-        public LaunchConfiguration(MinecraftVersion version)
+        public int MaximumMemory { get; }
+
+        public LaunchConfiguration(MinecraftVersion version, int maximumMemory)
         {
             Version = version;
+            MaximumMemory = maximumMemory;
         }
     }
 }
