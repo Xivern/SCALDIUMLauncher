@@ -1,6 +1,7 @@
-﻿using System;
+﻿using LauncherMinecraftConsoleVersion.Java;
 using LauncherMinecraftConsoleVersion.Minecraft;
-using LauncherMinecraftConsoleVersion.Java;
+using System;
+using System.Diagnostics;
 
 namespace LauncherMinecraftConsoleVersion.Core
 {
@@ -187,11 +188,37 @@ namespace LauncherMinecraftConsoleVersion.Core
             Console.WriteLine($"> Version de Java détectée : {_javaManager.Version}");
 
             // Création de la configuration de lancement avec la version sélectionnée
-            LaunchConfiguration configuration = new LaunchConfiguration(_versionManager.SelectedVersion, 4096);
+            LaunchConfiguration configuration = new LaunchConfiguration(_versionManager.SelectedVersion);
+            // Création des arguments de lancement à partir de la configuration
+            LaunchArguments arguments = new LaunchArguments(configuration);
 
             Console.WriteLine($"> Lancement de Minecraft : \n " +
                 $"- Version : {configuration.Version.Id}\n " +
                 $"- Mémoire maximale : {configuration.MaximumMemory} Mo");
+
+            ProcessStartInfo startInfo = new ProcessStartInfo();
+
+            startInfo.FileName = "java";
+            startInfo.Arguments = arguments.ToCommandLine();
+
+            // NON FONCTIONNEL POUR L'INSTANT, IL FAUT TROUVER UNE SOLUTION POUR LANCER MINECRAFT DANS LA CONSOLE
+            try
+            {
+                Process? process = Process.Start(startInfo);
+
+                if (process == null)
+                {
+                    Console.WriteLine("Impossible de démarrer Minecraft.");
+                    return;
+                }
+
+                Console.WriteLine("Minecraft a été lancé.");
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine($"Erreur lors du lancement de Minecraft : {e.Message}");
+            }
+            // ---------------------------------------------------------------------------------------------------
         }
     }
 }
