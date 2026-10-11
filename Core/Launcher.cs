@@ -184,8 +184,18 @@ namespace LauncherMinecraftConsoleVersion.Core
                 Console.WriteLine("Java n'est pas disponible.");
                 return;
             }
-            
-            Console.WriteLine($"> Version de Java détectée : {_javaManager.Version}");
+
+            if (!_javaManager.TryDetectJavaPath())
+            {
+                Console.WriteLine("Chemin de Java non trouvé.");
+                return;
+            }
+
+            Console.WriteLine($"> Vérification de Java : \n " +
+                $"- Version : {_javaManager.Version} \n " +
+                $"- Chemin : {_javaManager.Path}");
+
+            Console.WriteLine("--");
 
             // Création de la configuration de lancement avec la version sélectionnée
             LaunchConfiguration configuration = new LaunchConfiguration(_versionManager.SelectedVersion);
@@ -198,7 +208,7 @@ namespace LauncherMinecraftConsoleVersion.Core
 
             ProcessStartInfo startInfo = new ProcessStartInfo();
 
-            startInfo.FileName = "java";
+            startInfo.FileName = _javaManager.Path;
             startInfo.Arguments = arguments.ToCommandLine();
 
             // NON FONCTIONNEL POUR L'INSTANT, IL FAUT TROUVER UNE SOLUTION POUR LANCER MINECRAFT DANS LA CONSOLE
@@ -208,15 +218,16 @@ namespace LauncherMinecraftConsoleVersion.Core
 
                 if (process == null)
                 {
-                    Console.WriteLine("Impossible de démarrer Minecraft.");
+                    Console.WriteLine("Impossible de démarrer le processus Java.");
                     return;
                 }
 
-                Console.WriteLine("Minecraft a été lancé.");
+                Console.WriteLine("Le processus Java a démarré.");
+
             }
             catch (Exception e)
             {
-                Console.WriteLine($"Erreur lors du lancement de Minecraft : {e.Message}");
+                Console.WriteLine($"Erreur lors du lancement du processus Java : {e.Message}");
             }
             // ---------------------------------------------------------------------------------------------------
         }
