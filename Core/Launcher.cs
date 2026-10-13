@@ -1,5 +1,6 @@
 ﻿using LauncherMinecraftConsoleVersion.Java;
 using LauncherMinecraftConsoleVersion.Minecraft;
+using LauncherMinecraftConsoleVersion.Game;
 using System;
 using System.Diagnostics;
 
@@ -15,7 +16,7 @@ namespace LauncherMinecraftConsoleVersion.Core
 
         private VersionManager _versionManager = new VersionManager();      // Instance de VersionManager pour gérer les versions de Minecraft
         private JavaManager _javaManager = new JavaManager();               // Instance de JavaManager pour gérer Java
-
+        private GameDirectory _gameDirectory = new GameDirectory();         // Instance de GameDirectory pour gérer le répertoire du jeu
         #endregion
 
         /// <summary>
@@ -205,6 +206,12 @@ namespace LauncherMinecraftConsoleVersion.Core
             Console.WriteLine($"> Lancement de Minecraft : \n " +
                 $"- Version : {configuration.Version.Id}\n " +
                 $"- Mémoire maximale : {configuration.MaximumMemory} Mo");
+
+            if (!_gameDirectory.EnsureStructureExists())
+            {
+                Console.WriteLine("Impossible de préparer les répertoires de SCALDIUM, Le lancement est annulé.");
+                return;
+            }
 
             ProcessStartInfo startInfo = new ProcessStartInfo();
 
