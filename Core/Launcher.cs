@@ -1,6 +1,8 @@
-﻿using System;
+﻿using LauncherMinecraftConsoleVersion.Java;
 using LauncherMinecraftConsoleVersion.Minecraft;
-using LauncherMinecraftConsoleVersion.Java;
+using LauncherMinecraftConsoleVersion.Game;
+using System;
+using System.Diagnostics;
 
 namespace LauncherMinecraftConsoleVersion.Core
 {
@@ -14,7 +16,7 @@ namespace LauncherMinecraftConsoleVersion.Core
 
         private VersionManager _versionManager = new VersionManager();      // Instance de VersionManager pour gérer les versions de Minecraft
         private JavaManager _javaManager = new JavaManager();               // Instance de JavaManager pour gérer Java
-
+        private GameDirectory _gameDirectory = new GameDirectory();         // Instance de GameDirectory pour gérer le répertoire du jeu
         #endregion
 
         /// <summary>
@@ -183,15 +185,58 @@ namespace LauncherMinecraftConsoleVersion.Core
                 Console.WriteLine("Java n'est pas disponible.");
                 return;
             }
-            
-            Console.WriteLine($"> Version de Java détectée : {_javaManager.Version}");
+
+            if (!_javaManager.TryDetectJavaPath())
+            {
+                Console.WriteLine("Chemin de Java non trouvé.");
+                return;
+            }
+
+            Console.WriteLine($"> Vérification de Java : \n " +
+                $"- Version : {_javaManager.Version} \n " +
+                $"- Chemin : {_javaManager.Path}");
+
+            Console.WriteLine("--");
 
             // Création de la configuration de lancement avec la version sélectionnée
-            LaunchConfiguration configuration = new LaunchConfiguration(_versionManager.SelectedVersion, 4096);
+            LaunchConfiguration configuration = new LaunchConfiguration(_versionManager.SelectedVersion);
+            // Création des arguments de lancement à partir de la configuration
+            LaunchArguments arguments = new LaunchArguments(configuration);
 
             Console.WriteLine($"> Lancement de Minecraft : \n " +
                 $"- Version : {configuration.Version.Id}\n " +
                 $"- Mémoire maximale : {configuration.MaximumMemory} Mo");
+
+            if (!_gameDirectory.EnsureStructureExists())
+            {
+                Console.WriteLine("Impossible de préparer les répertoires de SCALDIUM, Le lancement est annulé.");
+                return;
+            }
+
+            ProcessStartInfo startInfo = new ProcessStartInfo();
+
+            startInfo.FileName = _javaManager.Path;
+            startInfo.Arguments = arguments.ToCommandLine();
+
+            // NON FONCTIONNEL POUR L'INSTANT, IL FAUT TROUVER UNE SOLUTION POUR LANCER MINECRAFT DANS LA CONSOLE
+            try
+            {
+                Process? process = Process.Start(startInfo);
+
+                if (process == null)
+                {
+                    Console.WriteLine("Impossible de démarrer le processus Java.");
+                    return;
+                }
+
+                Console.WriteLine("Le processus Java a démarré.");
+
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine($"Erreur lors du lancement du processus Java : {e.Message}");
+            }
+            // ---------------------------------------------------------------------------------------------------
         }
     }
 }
