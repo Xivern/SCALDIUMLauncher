@@ -1,14 +1,17 @@
-﻿using LauncherMinecraftConsoleVersion.Core;
-using System;
+﻿
+using LauncherMinecraftConsoleVersion.Minecraft;
 
 namespace LauncherMinecraftConsoleVersion;
 
 public class Program
 {
-    public static void Main()
+    public static async Task Main()
     {
-        Launcher launcher = new Launcher();
+        VersionManifestManager manager = new VersionManifestManager();
 
-        launcher.Run();
+        await manager.DownloadVersionMetadataAsync("1.21.1");
+
+        Console.WriteLine("Appuie sur une touche pour quitter.");
+        Console.ReadKey();
     }
 }
