@@ -15,7 +15,7 @@ namespace LauncherMinecraftConsoleVersion.Game
         public string AssetsPath => Path.Combine(RootPath, "assets");           // Chemin du répertoire des ressources de Minecraft
         public string ProfilesPath => Path.Combine(RootPath, "profiles");       // Chemin du répertoire des profils de Minecraft
 
-        //------------------------------------------------------------------------
+        // ------------------------------------------------------------------------
 
         /// <summary>
         /// Initialise une nouvelle instance de la classe GameDirectory et définit le chemin racine du jeu Minecraft dans le répertoire AppData de l'utilisateur.
@@ -27,7 +27,7 @@ namespace LauncherMinecraftConsoleVersion.Game
             RootPath = Path.Combine(appDataPath, ".scaldium");
         }
 
-        //------------------------------------------------------------------------
+        // ------------------------------------------------------------------------
 
         /// <summary>
         /// Garantit l'existence du répertoire racine du jeu.
@@ -47,7 +47,7 @@ namespace LauncherMinecraftConsoleVersion.Game
             }
         }
 
-        //------------------------------------------------------------------------
+        // ------------------------------------------------------------------------
 
         /// <summary>
         /// Garantit l'existence de la structure de répertoires du jeu (versions, bibliothèques, ressources, profils).
