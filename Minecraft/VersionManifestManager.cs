@@ -1,9 +1,12 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Net.Http;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Threading.Tasks;
+
+using LauncherMinecraftConsoleVersion.Game;
 
 namespace LauncherMinecraftConsoleVersion.Minecraft
 {
@@ -37,17 +40,28 @@ namespace LauncherMinecraftConsoleVersion.Minecraft
     /// </summary>
     public class VersionManifestManager
     {
+        private readonly GameDirectory _gameDirectory;
+
         /// <summary>
         /// Client HTTP utilisé pour effectuer les requêtes vers le manifeste des versions de Minecraft.
         /// </summary>
         private readonly HttpClient _httpClient = new HttpClient();
 
-        // --------------------------------------------------------------
-
         /// <summary>
         /// URL du manifeste des versions de Minecraft.
         /// </summary>
         private const string ManifestUrl = "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json";
+
+        // --------------------------------------------------------------
+
+        /// <summary>
+        /// Initialise une nouvelle instance de la classe VersionManifestManager avec le répertoire du jeu spécifié.
+        /// </summary>
+        /// <param name="gameDirectory"></param>
+        public VersionManifestManager(GameDirectory gameDirectory)
+        {
+            _gameDirectory = gameDirectory;
+        }
 
         // --------------------------------------------------------------
 
@@ -127,6 +141,58 @@ namespace LauncherMinecraftConsoleVersion.Minecraft
             {
                 Console.WriteLine($"Version majeure de Java requise : {metadata.JavaVersion.MajorVersion}");
             }
+
+            Console.WriteLine($"Nombre de bibliothèques : {metadata.Libraries.Count}");
+            Console.WriteLine();
+
+            int limite = Math.Min(10, metadata.Libraries.Count);
+
+            MinecraftLibrary? library = metadata.Libraries.Find(l => l.Name == "com.google.code.gson:gson:2.10.1");
+
+            if (library?.Downloads?.Artifact == null)
+            {
+                Console.WriteLine("Bibliothèque ou fichier introuvable.");
+                return;
+            }
+
+            MinecraftLibraryArtifact artifact = library.Downloads.Artifact;
+
+            string destinationPath = Path.Combine(_gameDirectory.LibrariesPath,artifact.Path.Replace('/', Path.DirectorySeparatorChar));
+
+            await DownloadFileAsync(artifact.Url, destinationPath);
+
+            Console.WriteLine($"Chemin final : {destinationPath}");
         }
+
+        /// <summary>
+        /// Télécharge un fichier à partir d'une URL et le sauvegarde à une destination spécifiée.
+        /// </summary>
+        /// <param name="url"></param>
+        /// <param name="destinationPath"></param>
+        /// <returns></returns>
+        public async Task DownloadFileAsync(string url, string destinationPath)
+        {
+            string? directory = Path.GetDirectoryName(destinationPath);
+
+            if (directory != null)
+            {
+                Directory.CreateDirectory(directory);
+            }
+
+            if (File.Exists(destinationPath))
+            {
+                Console.WriteLine($"Fichier déjà présent : {destinationPath}");
+                return;
+            }
+
+            Console.WriteLine($"Téléchargement : {Path.GetFileName(destinationPath)}");
+
+            byte[] contenu = await _httpClient.GetByteArrayAsync(url);
+
+            await File.WriteAllBytesAsync(destinationPath, contenu);
+
+            Console.WriteLine("Téléchargement terminé !");
+        }
+
     }
 }
