@@ -69,5 +69,8 @@ namespace LauncherMinecraftConsoleVersion.Minecraft
 
         [JsonPropertyName("url")]
         public string Url { get; set; } = "";
+
+        [JsonPropertyName("sha1")]
+        public string? Sha1 { get; set; }
     }
 }

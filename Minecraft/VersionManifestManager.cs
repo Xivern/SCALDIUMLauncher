@@ -5,6 +5,7 @@ using System.Net.Http;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Threading.Tasks;
+using System.Security.Cryptography;
 
 using LauncherMinecraftConsoleVersion.Game;
 
@@ -97,6 +98,90 @@ namespace LauncherMinecraftConsoleVersion.Minecraft
         }
 
         /// <summary>
+        /// Télécharge un fichier à partir d'une URL et le sauvegarde à une destination spécifiée.
+        /// </summary>
+        /// <param name="url"></param>
+        /// <param name="destinationPath"></param>
+        /// <returns></returns>
+        public async Task DownloadFileAsync(string url, string destinationPath, string? expectedSha1 = null)
+        {
+            string? directory = Path.GetDirectoryName(destinationPath);
+
+            if (directory != null)
+            {
+                Directory.CreateDirectory(directory);
+            }
+
+            // Vérifier si le fichier existe déjà.
+            if (File.Exists(destinationPath))
+            {
+                if (string.IsNullOrWhiteSpace(expectedSha1))
+                {
+                    Console.WriteLine($"Fichier déjà présent, empreinte indisponible : {destinationPath}");
+                    return;
+                }
+
+                if (await FileMatchesSha1Async(destinationPath, expectedSha1))
+                {
+                    Console.WriteLine($"Fichier déjà présent et valide : {destinationPath}");
+                    return;
+                }
+
+                Console.WriteLine("Le fichier existant est invalide. Nouveau téléchargement nécessaire.");
+            }
+
+            // Télécharger le contenu en mémoire.
+            Console.WriteLine($"Téléchargement : {Path.GetFileName(destinationPath)}");
+
+            byte[] contenu = await _httpClient.GetByteArrayAsync(url);
+
+            // Vérifier l'empreinte du téléchargement, si elle est disponible.
+            if (!string.IsNullOrWhiteSpace(expectedSha1))
+            {
+                string actualSha1 = Convert.ToHexString(SHA1.HashData(contenu)).ToLowerInvariant();
+
+                if (!string.Equals(actualSha1, expectedSha1, StringComparison.OrdinalIgnoreCase))
+                {
+                    Console.WriteLine("Erreur : l'empreinte SHA-1 ne correspond pas.");
+                    Console.WriteLine($"Empreinte attendue : {expectedSha1}");
+                    Console.WriteLine($"Empreinte obtenue : {actualSha1}");
+                    return;
+                }
+
+                Console.WriteLine("Vérification SHA-1 réussie !");
+            }
+            else
+            {
+                Console.WriteLine("Attention : aucune empreinte SHA-1 disponible pour ce fichier.");
+            }
+
+            // Enregistrer le fichier seulement après la vérification.
+            string temporaryPath = destinationPath + ".download";
+
+            await File.WriteAllBytesAsync(temporaryPath, contenu);
+
+            // Remplacer l'ancien fichier seulement si le nouveau est prêt.
+            File.Move(temporaryPath, destinationPath, true);
+
+            Console.WriteLine("Téléchargement terminé !");
+        }
+
+        /// <summary>
+        /// Vérifie si le fichier spécifié correspond à l'empreinte SHA-1 attendue.
+        /// </summary>
+        /// <param name="filePath"></param>
+        /// <param name="expectedSha1"></param>
+        /// <returns></returns>
+        private async Task<bool> FileMatchesSha1Async(string filePath, string expectedSha1)
+        {
+            byte[] contenu = await File.ReadAllBytesAsync(filePath);
+
+            string actualSha1 = Convert.ToHexString(SHA1.HashData(contenu)).ToLowerInvariant();
+
+            return string.Equals(actualSha1, expectedSha1, StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>
         /// Télécharge les métadonnées d'une version spécifique de Minecraft en utilisant son identifiant.
         /// </summary>
         /// <param name="versionId"></param>
@@ -137,6 +222,7 @@ namespace LauncherMinecraftConsoleVersion.Minecraft
             Console.WriteLine($"Version : {metadata.Id}");
             Console.WriteLine($"Classe principale : {metadata.MainClass}");
 
+            // Vérifie si la version de Java est spécifiée dans les métadonnées.
             if (metadata.JavaVersion != null)
             {
                 Console.WriteLine($"Version majeure de Java requise : {metadata.JavaVersion.MajorVersion}");
@@ -145,54 +231,40 @@ namespace LauncherMinecraftConsoleVersion.Minecraft
             Console.WriteLine($"Nombre de bibliothèques : {metadata.Libraries.Count}");
             Console.WriteLine();
 
-            int limite = Math.Min(10, metadata.Libraries.Count);
+            int total = metadata.Libraries.Count;
+            int telechargeables = 0;
+            int ignores = 0;
 
-            MinecraftLibrary? library = metadata.Libraries.Find(l => l.Name == "com.google.code.gson:gson:2.10.1");
+            Console.WriteLine("Préparation du téléchargement des bibliothèques...");
+            Console.WriteLine();
 
-            if (library?.Downloads?.Artifact == null)
+            for (int i = 0; i < total; i++)
             {
-                Console.WriteLine("Bibliothèque ou fichier introuvable.");
-                return;
+                MinecraftLibrary library = metadata.Libraries[i];
+
+                // Vérifier que les métadonnées fournissent un artefact téléchargeable.
+                MinecraftLibraryArtifact? artifact = library.Downloads?.Artifact;
+
+                if (artifact == null || string.IsNullOrWhiteSpace(artifact.Path) || string.IsNullOrWhiteSpace(artifact.Url))
+                {
+                    ignores++;
+                    continue;
+                }
+
+                string destinationPath = Path.Combine(_gameDirectory.LibrariesPath, artifact.Path.Replace('/', Path.DirectorySeparatorChar));
+
+                Console.WriteLine($"Bibliothèque {i + 1}/{total} : {library.Name}");
+
+                await DownloadFileAsync(artifact.Url, destinationPath, artifact.Sha1);
+
+                telechargeables++;
             }
 
-            MinecraftLibraryArtifact artifact = library.Downloads.Artifact;
-
-            string destinationPath = Path.Combine(_gameDirectory.LibrariesPath,artifact.Path.Replace('/', Path.DirectorySeparatorChar));
-
-            await DownloadFileAsync(artifact.Url, destinationPath);
-
-            Console.WriteLine($"Chemin final : {destinationPath}");
-        }
-
-        /// <summary>
-        /// Télécharge un fichier à partir d'une URL et le sauvegarde à une destination spécifiée.
-        /// </summary>
-        /// <param name="url"></param>
-        /// <param name="destinationPath"></param>
-        /// <returns></returns>
-        public async Task DownloadFileAsync(string url, string destinationPath)
-        {
-            string? directory = Path.GetDirectoryName(destinationPath);
-
-            if (directory != null)
-            {
-                Directory.CreateDirectory(directory);
-            }
-
-            if (File.Exists(destinationPath))
-            {
-                Console.WriteLine($"Fichier déjà présent : {destinationPath}");
-                return;
-            }
-
-            Console.WriteLine($"Téléchargement : {Path.GetFileName(destinationPath)}");
-
-            byte[] contenu = await _httpClient.GetByteArrayAsync(url);
-
-            await File.WriteAllBytesAsync(destinationPath, contenu);
-
-            Console.WriteLine("Téléchargement terminé !");
-        }
-
+            Console.WriteLine();
+            Console.WriteLine("Traitement des bibliothèques terminé.");
+            Console.WriteLine($"Entrées dans les métadonnées : {total}");
+            Console.WriteLine($"Artefacts traités : {telechargeables}");
+            Console.WriteLine($"Entrées ignorées : {ignores}");
+        }                
     }
 }
