@@ -9,7 +9,6 @@ namespace LauncherMinecraftConsoleVersion.Game
     public class GameDirectory
     {
         public string RootPath { get; }                                         // Chemin racine du répertoire du jeu Minecraft
-
         public string VersionsPath => Path.Combine(RootPath, "versions");       // Chemin du répertoire des versions de Minecraft
         public string LibrariesPath => Path.Combine(RootPath, "libraries");     // Chemin du répertoire des bibliothèques de Minecraft
         public string AssetsPath => Path.Combine(RootPath, "assets");           // Chemin du répertoire des ressources de Minecraft
@@ -75,6 +74,16 @@ namespace LauncherMinecraftConsoleVersion.Game
 
                 return false;
             }
+        }
+
+        /// <summary>
+        /// Obtient le chemin complet du fichier JAR du client Minecraft pour une version spécifique.
+        /// </summary>
+        /// <param name="versionId"></param>
+        /// <returns></returns>
+        public string GetVersionClientPath(string versionId)
+        {
+            return Path.Combine( VersionsPath, versionId, $"{versionId}.jar");
         }
     }
 }
