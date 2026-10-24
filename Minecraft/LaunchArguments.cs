@@ -1,4 +1,7 @@
 ﻿
+using System;
+using System.Collections.Generic;
+using LauncherMinecraftConsoleVersion.Game;
 
 namespace LauncherMinecraftConsoleVersion.Minecraft
 {
@@ -7,6 +10,8 @@ namespace LauncherMinecraftConsoleVersion.Minecraft
     /// </summary>
     public class LaunchArguments
     {
+        private readonly List<string> _arguments = new List<string>();      // Liste des arguments de lancement pour Minecraft
+
         /// <summary>
         /// Obtient les arguments de lancement pour Minecraft.
         /// </summary>
@@ -19,27 +24,19 @@ namespace LauncherMinecraftConsoleVersion.Minecraft
         }
 
         /// <summary>
-        /// liste des arguments par défaut de lancement pour Minecraft.
+        /// Initialise les arguments de lancement de Minecraft.
         /// </summary>
-        private List<string> _arguments = new List<string>
+        public LaunchArguments(LaunchConfiguration configuration, GameDirectory gameDirectory, MinecraftVersionMetadata metadata)
         {
-            "-jar",
-            "minecraft.jar"
-        };
-
-        /// <summary>
-        /// Initialise une nouvelle instance de la classe <see cref="LaunchArguments"/> avec la configuration de lancement spécifiée.
-        /// </summary>
-        /// <param name="configuration"></param>
-        public LaunchArguments(LaunchConfiguration configuration)
-        {
-            _arguments.Add($"-Xmx{configuration.MaximumMemory}M");
+            string nativesPath = gameDirectory.NativesPath(metadata.Id);
+            
+            _arguments.Add($"-Djava.library.path=\"{nativesPath}\"");               // Indique à Java où trouver les DLL natives.            
+            _arguments.Add($"-Xmx{configuration.MaximumMemory}M");                  // Mémoire maximale allouée à Minecraft.
         }
 
         /// <summary>
-        /// Retourne les arguments de lancement sous forme de chaîne de caractères pour la ligne de commande.
+        /// Retourne les arguments sous forme de chaîne.
         /// </summary>
-        /// <returns></returns>
         public string ToCommandLine()
         {
             return string.Join(" ", _arguments);

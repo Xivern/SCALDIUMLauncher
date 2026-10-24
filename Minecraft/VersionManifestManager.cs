@@ -183,34 +183,33 @@ namespace LauncherMinecraftConsoleVersion.Minecraft
         }
 
         /// <summary>
-        /// Télécharge le fichier client Minecraft pour une version spécifique en utilisant les métadonnées de cette version.
+        /// Télécharge le fichier client Minecraft pour une version spécifique en utilisant les métadonnées fournies.
         /// </summary>
         /// <param name="metadata"></param>
         /// <returns></returns>
-        private async Task DownloadClientAsync(MinecraftVersionMetadata metadata)
+        public async Task<bool> DownloadClientAsync(MinecraftVersionMetadata metadata)
         {
             MinecraftClientDownload? client = metadata.Downloads?.Client;
 
+            // Vérifie si le téléchargement du client est disponible.
             if (client == null || string.IsNullOrWhiteSpace(client.Url))
             {
-                Console.WriteLine("Erreur : fichier client introuvable dans les métadonnées.");
-                return;
+                Console.WriteLine("Téléchargement du client introuvable.");
+                return false;
             }
 
             string destinationPath = _gameDirectory.GetVersionClientPath(metadata.Id);
+            bool success = await DownloadFileAsync(client.Url, destinationPath, client.Sha1);
 
-            Console.WriteLine();
-            Console.WriteLine("Préparation du téléchargement du client Minecraft...");
-
-            bool success = await DownloadFileAsync(client.Url, destinationPath,client.Sha1);
-
+            // Le téléchargement du client a échoué.
             if (!success)
             {
                 Console.WriteLine("Échec du téléchargement du client Minecraft.");
-                return;
+                return false;
             }
 
             Console.WriteLine("Client Minecraft prêt !");
+            return true;
         }
 
         /// <summary>
@@ -218,42 +217,46 @@ namespace LauncherMinecraftConsoleVersion.Minecraft
         /// </summary>
         /// <param name="versionId"></param>
         /// <returns></returns>
-        public async Task DownloadVersionMetadataAsync(string versionId)
+        public async Task<MinecraftVersionMetadata?> DownloadVersionMetadataAsync(string versionId)
         {
             // Etape 1 : Récupérer le manifeste des versions. -------------------------------------------------------------
             string reponse = await _httpClient.GetStringAsync(ManifestUrl);
             VersionManifest? manifeste = JsonSerializer.Deserialize<VersionManifest>(reponse);
-            
+
             // Etape 2 : Rechercher la version spécifique dans le manifeste. ----------------------------------------------
             if (manifeste == null)
             {
                 Console.WriteLine("Impossible de lire le manifeste.");
-                return;
+                return null;
             }
             VersionManifestEntry? version = manifeste.Versions.Find(v => v.Id == versionId);
-            
+
             // Etape 3 : Télécharger les métadonnées de la version. -------------------------------------------------------
             if (version == null)
             {
                 Console.WriteLine($"Version {versionId} introuvable.");
-                return;
+                return null;
             }
             string metadataJson = await _httpClient.GetStringAsync(version.Url);
             
             // Etape 4 : Désérialiser les métadonnées et afficher les informations. ---------------------------------------
             MinecraftVersionMetadata? metadata = JsonSerializer.Deserialize<MinecraftVersionMetadata>(metadataJson);
-            
+
             // // Etape 5 : Vérifie si les métadonnées ont été correctement désérialisées. --------------------------------
             if (metadata == null)
             {
                 Console.WriteLine("Impossible de lire les métadonnées.");
-                return;
+                return null;
             }
             Console.WriteLine($"Version : {metadata.Id}");
             Console.WriteLine($"Classe principale : {metadata.MainClass}");
 
             // Etape 6 : Télécharge le fichier client Minecraft pour cette version. ---------------------------------------
-            await DownloadClientAsync(metadata);
+            bool clientPret = await DownloadClientAsync(metadata);
+            if (!clientPret)
+            {
+                return null;
+            }
 
             // Etape 7 : Vérifie si la version de Java est spécifiée dans les métadonnées. --------------------------------
             if (metadata.JavaVersion != null)
@@ -311,7 +314,7 @@ namespace LauncherMinecraftConsoleVersion.Minecraft
                 if (!success)
                 {
                     Console.WriteLine($"Échec du téléchargement de la bibliothèque : {library.Name}");
-                    return;
+                    return null;
                 }
                 telechargeables++;
             }
@@ -323,22 +326,28 @@ namespace LauncherMinecraftConsoleVersion.Minecraft
             Console.WriteLine($">> Bibliothèques exclues par les règles : {incompatibles}");
             Console.WriteLine($">> Entrées ignorées : {ignores}");
 
-            // Étape 9 : Tester la construction du chemin d'une bibliothèque.
+            // Étape 9 : Construire le classpath complet pour cette version de Minecraft.
             Console.WriteLine();
-            Console.WriteLine("Test du ClasspathBuilder...");
+            Console.WriteLine("Construction du classpath...");
 
             ClasspathBuilder builder = new ClasspathBuilder(_gameDirectory);
-            MinecraftLibrary? firstLibrary = metadata.Libraries.Find(item => item.Downloads?.Artifact != null);
+            NativeLibraryExtractor nativeExtractor = new NativeLibraryExtractor(_gameDirectory);
 
-            if (firstLibrary?.Downloads?.Artifact != null)
+            // Étape 10 : Extraire les natives pour Windows si elles sont présentes.
+            nativeExtractor.ExtractWindowsNatives(metadata);
+
+            // Étape 11 : Construire le classpath complet pour cette version de Minecraft.
+            List<string> classpath = builder.BuildClasspath(metadata);
+
+            Console.WriteLine();
+            Console.WriteLine($"Nombre d'entrées dans le classpath : {classpath.Count}");
+
+            foreach (string path in classpath)
             {
-                string path = builder.GetLibraryPath(firstLibrary.Downloads.Artifact);
-                Console.WriteLine($"Chemin de bibliothèque : {path}");
+                Console.WriteLine(path);
             }
-            else
-            {
-                Console.WriteLine("Aucune bibliothèque avec un artefact disponible.");
-            }
+
+            return metadata;
         }
     }
 }

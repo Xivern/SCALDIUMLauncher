@@ -14,6 +14,8 @@ namespace LauncherMinecraftConsoleVersion.Game
         public string AssetsPath => Path.Combine(RootPath, "assets");           // Chemin du répertoire des ressources de Minecraft
         public string ProfilesPath => Path.Combine(RootPath, "profiles");       // Chemin du répertoire des profils de Minecraft
 
+        public string NativesPath(string versionId) => Path.Combine(RootPath, "natives", versionId);        // Chemin du répertoire des natives pour une version spécifique de Minecraft
+
         // ------------------------------------------------------------------------
 
         /// <summary>
