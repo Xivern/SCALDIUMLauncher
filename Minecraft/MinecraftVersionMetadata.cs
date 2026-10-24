@@ -83,12 +83,15 @@ namespace LauncherMinecraftConsoleVersion.Minecraft
     // ------------------------------------------------------------------
 
     /// <summary>
-    /// Représente les informations de téléchargement d'une bibliothèque Minecraft, y compris l'artéfact associé.
+    /// Représente les fichiers téléchargeables d'une bibliothèque Minecraft, y compris l'artéfact principal et les classifiers optionnels.
     /// </summary>
     public class MinecraftLibraryDownloads
     {
         [JsonPropertyName("artifact")]
         public MinecraftLibraryArtifact? Artifact { get; set; }
+
+        [JsonPropertyName("classifiers")]
+        public Dictionary<string, MinecraftLibraryArtifact>? Classifiers { get; set; }
     }
 
     // ------------------------------------------------------------------
