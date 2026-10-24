@@ -188,49 +188,49 @@ namespace LauncherMinecraftConsoleVersion.Minecraft
         /// <returns></returns>
         public async Task DownloadVersionMetadataAsync(string versionId)
         {
+            // Etape 1 : Récupérer le manifeste des versions. -------------------------------------------------------------
             string reponse = await _httpClient.GetStringAsync(ManifestUrl);
-
             VersionManifest? manifeste = JsonSerializer.Deserialize<VersionManifest>(reponse);
-
-            // Vérifie si le manifeste a été correctement désérialisé.
+            
+            // Etape 2 : Rechercher la version spécifique dans le manifeste. ----------------------------------------------
             if (manifeste == null)
             {
                 Console.WriteLine("Impossible de lire le manifeste.");
                 return;
             }
-
             VersionManifestEntry? version = manifeste.Versions.Find(v => v.Id == versionId);
-
-            // Vérifie si la version a été trouvée.
+            
+            // Etape 3 : Télécharger les métadonnées de la version. -------------------------------------------------------
             if (version == null)
             {
                 Console.WriteLine($"Version {versionId} introuvable.");
                 return;
             }
-
             string metadataJson = await _httpClient.GetStringAsync(version.Url);
-
+            
+            // Etape 4 : Désérialiser les métadonnées et afficher les informations. ---------------------------------------
             MinecraftVersionMetadata? metadata = JsonSerializer.Deserialize<MinecraftVersionMetadata>(metadataJson);
-
-            // Vérifie si les métadonnées ont été correctement désérialisées.
+            
+            // // Etape 5 : Vérifie si les métadonnées ont été correctement désérialisées. --------------------------------
             if (metadata == null)
             {
                 Console.WriteLine("Impossible de lire les métadonnées.");
                 return;
             }
-
             Console.WriteLine($"Version : {metadata.Id}");
             Console.WriteLine($"Classe principale : {metadata.MainClass}");
 
-            // Vérifie si la version de Java est spécifiée dans les métadonnées.
+            // Etape 6 : Vérifie si la version de Java est spécifiée dans les métadonnées. --------------------------------
             if (metadata.JavaVersion != null)
             {
                 Console.WriteLine($"Version majeure de Java requise : {metadata.JavaVersion.MajorVersion}");
             }
-
             Console.WriteLine($"Nombre de bibliothèques : {metadata.Libraries.Count}");
             Console.WriteLine();
 
+            // Etape 7 : Télécharge les bibliothèques en respectant les règles. -------------------------------------------
+            LibraryRuleEvaluator ruleEvaluator = new LibraryRuleEvaluator();
+            int incompatibles = 0;
             int total = metadata.Libraries.Count;
             int telechargeables = 0;
             int ignores = 0;
@@ -241,6 +241,22 @@ namespace LauncherMinecraftConsoleVersion.Minecraft
             for (int i = 0; i < total; i++)
             {
                 MinecraftLibrary library = metadata.Libraries[i];
+
+                // Vérifier les règles pour la bibliothèque actuelle.
+                if (!ruleEvaluator.IsAllowed(library))
+                {
+                    incompatibles++;
+                    Console.WriteLine($"Bibliothèque ignorée (règles incompatibles) : {library.Name}");
+                    continue;
+                }
+
+                // Vérifier la compatibilité de l'architecture pour la bibliothèque actuelle.
+                if (!ruleEvaluator.IsArchitectureCompatible(library))
+                {
+                    incompatibles++;
+                    Console.WriteLine($"Bibliothèque ignorée (architecture incompatible) : {library.Name}");
+                    continue;
+                }
 
                 // Vérifier que les métadonnées fournissent un artefact téléchargeable.
                 MinecraftLibraryArtifact? artifact = library.Downloads?.Artifact;
@@ -261,10 +277,11 @@ namespace LauncherMinecraftConsoleVersion.Minecraft
             }
 
             Console.WriteLine();
-            Console.WriteLine("Traitement des bibliothèques terminé.");
-            Console.WriteLine($"Entrées dans les métadonnées : {total}");
-            Console.WriteLine($"Artefacts traités : {telechargeables}");
-            Console.WriteLine($"Entrées ignorées : {ignores}");
-        }                
+            Console.WriteLine("Traitement des bibliothèques terminé :");
+            Console.WriteLine($">> Entrées dans les métadonnées : {total}");
+            Console.WriteLine($">> Artefacts traités : {telechargeables}");
+            Console.WriteLine($">> Bibliothèques exclues par les règles : {incompatibles}");
+            Console.WriteLine($">> Entrées ignorées : {ignores}");
+        }
     }
 }

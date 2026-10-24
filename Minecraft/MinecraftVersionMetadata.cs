@@ -44,6 +44,9 @@ namespace LauncherMinecraftConsoleVersion.Minecraft
 
         [JsonPropertyName("downloads")]
         public MinecraftLibraryDownloads? Downloads { get; set; }
+
+        [JsonPropertyName("rules")]
+        public List<MinecraftLibraryRule>? Rules { get; set; }
     }
 
     // ------------------------------------------------------------------
@@ -72,5 +75,36 @@ namespace LauncherMinecraftConsoleVersion.Minecraft
 
         [JsonPropertyName("sha1")]
         public string? Sha1 { get; set; }
+    }
+
+    // ------------------------------------------------------------------
+
+    /// <summary>
+    /// Représente une règle de bibliothèque Minecraft, y compris l'action à effectuer et les conditions du système d'exploitation.
+    /// </summary>
+    public class MinecraftLibraryRule
+    {
+        [JsonPropertyName("action")]
+        public string Action { get; set; } = "";
+
+        [JsonPropertyName("os")]
+        public MinecraftLibraryRuleOS? OS { get; set; }
+    }
+
+    // ------------------------------------------------------------------
+
+    /// <summary>
+    /// Représente les conditions du système d'exploitation pour une règle de bibliothèque Minecraft, y compris le nom, l'architecture et la version du système d'exploitation.
+    /// </summary>
+    public class MinecraftLibraryRuleOS
+    {
+        [JsonPropertyName("name")]
+        public string Name { get; set; } = "";
+
+        [JsonPropertyName("arch")]
+        public string? Architecture { get; set; }
+
+        [JsonPropertyName("version")]
+        public string? Version { get; set; }
     }
 }
