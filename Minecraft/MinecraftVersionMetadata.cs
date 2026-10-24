@@ -19,6 +19,9 @@ namespace LauncherMinecraftConsoleVersion.Minecraft
 
         [JsonPropertyName("libraries")]
         public List<MinecraftLibrary> Libraries { get; set; } = new();
+
+        [JsonPropertyName("downloads")]
+        public MinecraftVersionDownloads? Downloads { get; set; }
     }
 
     // ------------------------------------------------------------------
@@ -30,6 +33,34 @@ namespace LauncherMinecraftConsoleVersion.Minecraft
     {
         [JsonPropertyName("majorVersion")]
         public int MajorVersion { get; set; }
+    }
+
+    // ------------------------------------------------------------------
+
+    /// <summary>
+    /// Représente les fichiers téléchargeables d'une version de Minecraft.
+    /// </summary>
+    public class MinecraftVersionDownloads
+    {
+        [JsonPropertyName("client")]
+        public MinecraftClientDownload? Client { get; set; }
+    }
+
+    // ------------------------------------------------------------------
+
+    /// <summary>
+    /// Représente le fichier JAR du client Minecraft.
+    /// </summary>
+    public class MinecraftClientDownload
+    {
+        [JsonPropertyName("url")]
+        public string Url { get; set; } = "";
+
+        [JsonPropertyName("sha1")]
+        public string? Sha1 { get; set; }
+
+        [JsonPropertyName("size")]
+        public long Size { get; set; }
     }
 
     // ------------------------------------------------------------------

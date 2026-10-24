@@ -103,7 +103,7 @@ namespace LauncherMinecraftConsoleVersion.Minecraft
         /// <param name="url"></param>
         /// <param name="destinationPath"></param>
         /// <returns></returns>
-        public async Task DownloadFileAsync(string url, string destinationPath, string? expectedSha1 = null)
+        public async Task<bool> DownloadFileAsync(string url, string destinationPath, string? expectedSha1 = null)
         {
             string? directory = Path.GetDirectoryName(destinationPath);
 
@@ -118,13 +118,13 @@ namespace LauncherMinecraftConsoleVersion.Minecraft
                 if (string.IsNullOrWhiteSpace(expectedSha1))
                 {
                     Console.WriteLine($"Fichier déjà présent, empreinte indisponible : {destinationPath}");
-                    return;
+                    return false;
                 }
 
                 if (await FileMatchesSha1Async(destinationPath, expectedSha1))
                 {
                     Console.WriteLine($"Fichier déjà présent et valide : {destinationPath}");
-                    return;
+                    return true;
                 }
 
                 Console.WriteLine("Le fichier existant est invalide. Nouveau téléchargement nécessaire.");
@@ -145,7 +145,7 @@ namespace LauncherMinecraftConsoleVersion.Minecraft
                     Console.WriteLine("Erreur : l'empreinte SHA-1 ne correspond pas.");
                     Console.WriteLine($"Empreinte attendue : {expectedSha1}");
                     Console.WriteLine($"Empreinte obtenue : {actualSha1}");
-                    return;
+                    return false;
                 }
 
                 Console.WriteLine("Vérification SHA-1 réussie !");
@@ -164,6 +164,7 @@ namespace LauncherMinecraftConsoleVersion.Minecraft
             File.Move(temporaryPath, destinationPath, true);
 
             Console.WriteLine("Téléchargement terminé !");
+            return true;
         }
 
         /// <summary>
@@ -179,6 +180,37 @@ namespace LauncherMinecraftConsoleVersion.Minecraft
             string actualSha1 = Convert.ToHexString(SHA1.HashData(contenu)).ToLowerInvariant();
 
             return string.Equals(actualSha1, expectedSha1, StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>
+        /// Télécharge le fichier client Minecraft pour une version spécifique en utilisant les métadonnées de cette version.
+        /// </summary>
+        /// <param name="metadata"></param>
+        /// <returns></returns>
+        private async Task DownloadClientAsync(MinecraftVersionMetadata metadata)
+        {
+            MinecraftClientDownload? client = metadata.Downloads?.Client;
+
+            if (client == null || string.IsNullOrWhiteSpace(client.Url))
+            {
+                Console.WriteLine("Erreur : fichier client introuvable dans les métadonnées.");
+                return;
+            }
+
+            string destinationPath = _gameDirectory.GetVersionClientPath(metadata.Id);
+
+            Console.WriteLine();
+            Console.WriteLine("Préparation du téléchargement du client Minecraft...");
+
+            bool success = await DownloadFileAsync(client.Url, destinationPath,client.Sha1);
+
+            if (!success)
+            {
+                Console.WriteLine("Échec du téléchargement du client Minecraft.");
+                return;
+            }
+
+            Console.WriteLine("Client Minecraft prêt !");
         }
 
         /// <summary>
@@ -220,7 +252,10 @@ namespace LauncherMinecraftConsoleVersion.Minecraft
             Console.WriteLine($"Version : {metadata.Id}");
             Console.WriteLine($"Classe principale : {metadata.MainClass}");
 
-            // Etape 6 : Vérifie si la version de Java est spécifiée dans les métadonnées. --------------------------------
+            // Etape 6 : Télécharge le fichier client Minecraft pour cette version. ---------------------------------------
+            await DownloadClientAsync(metadata);
+
+            // Etape 7 : Vérifie si la version de Java est spécifiée dans les métadonnées. --------------------------------
             if (metadata.JavaVersion != null)
             {
                 Console.WriteLine($"Version majeure de Java requise : {metadata.JavaVersion.MajorVersion}");
@@ -228,7 +263,7 @@ namespace LauncherMinecraftConsoleVersion.Minecraft
             Console.WriteLine($"Nombre de bibliothèques : {metadata.Libraries.Count}");
             Console.WriteLine();
 
-            // Etape 7 : Télécharge les bibliothèques en respectant les règles. -------------------------------------------
+            // Etape 8 : Télécharge les bibliothèques en respectant les règles. -------------------------------------------
             LibraryRuleEvaluator ruleEvaluator = new LibraryRuleEvaluator();
             int incompatibles = 0;
             int total = metadata.Libraries.Count;
@@ -271,8 +306,13 @@ namespace LauncherMinecraftConsoleVersion.Minecraft
 
                 Console.WriteLine($"Bibliothèque {i + 1}/{total} : {library.Name}");
 
-                await DownloadFileAsync(artifact.Url, destinationPath, artifact.Sha1);
+                bool success = await DownloadFileAsync(artifact.Url, destinationPath, artifact.Sha1);
 
+                if (!success)
+                {
+                    Console.WriteLine($"Échec du téléchargement de la bibliothèque : {library.Name}");
+                    return;
+                }
                 telechargeables++;
             }
 
@@ -282,6 +322,23 @@ namespace LauncherMinecraftConsoleVersion.Minecraft
             Console.WriteLine($">> Artefacts traités : {telechargeables}");
             Console.WriteLine($">> Bibliothèques exclues par les règles : {incompatibles}");
             Console.WriteLine($">> Entrées ignorées : {ignores}");
+
+            // Étape 9 : Tester la construction du chemin d'une bibliothèque.
+            Console.WriteLine();
+            Console.WriteLine("Test du ClasspathBuilder...");
+
+            ClasspathBuilder builder = new ClasspathBuilder(_gameDirectory);
+            MinecraftLibrary? firstLibrary = metadata.Libraries.Find(item => item.Downloads?.Artifact != null);
+
+            if (firstLibrary?.Downloads?.Artifact != null)
+            {
+                string path = builder.GetLibraryPath(firstLibrary.Downloads.Artifact);
+                Console.WriteLine($"Chemin de bibliothèque : {path}");
+            }
+            else
+            {
+                Console.WriteLine("Aucune bibliothèque avec un artefact disponible.");
+            }
         }
     }
 }
