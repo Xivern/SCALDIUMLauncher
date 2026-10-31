@@ -239,6 +239,10 @@ namespace LauncherMinecraftConsoleVersion.Core
                 Console.WriteLine("Impossible de préparer les ressources.");
                 return;
             }
+            else
+            {
+                await assetManager.DownloadAllAssetsAsync(assetIndex);
+            }
             // ----
 
             // Création de la configuration de lancement avec la version sélectionnée
