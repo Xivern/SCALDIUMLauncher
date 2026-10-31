@@ -12,37 +12,25 @@ namespace LauncherMinecraftConsoleVersion.Core
     public class Launcher
     {
         #region Champs Privés
-        private bool _launcherOuvert = true;
+        private bool _launcherOuvert = true;            // Indique si le launcher est ouvert et en cours d'exécution
 
-        private VersionManager _versionManager = new VersionManager();      // Instance de VersionManager pour gérer les versions de Minecraft
-        private JavaManager _javaManager = new JavaManager();               // Instance de JavaManager pour gérer Java
-        private GameDirectory _gameDirectory = new GameDirectory();         // Instance de GameDirectory pour gérer le répertoire du jeu
+        private readonly VersionManager _versionManager;                    // Instance de VersionManager pour gérer les versions de Minecraft
+        private readonly JavaManager _javaManager;                          // Instance de JavaManager pour gérer Java
+        private readonly GameDirectory _gameDirectory;                      // Instance de GameDirectory pour gérer le répertoire du jeu
+        private readonly VersionManifestManager _versionManifestManager;    // Instance de VersionManifestManager pour gérer les métadonnées des versions
         #endregion
 
-        /// <summary>
-        /// Lance le launcher et gère l'affichage du menu et les interactions avec l'utilisateur.
-        /// </summary>
-        public void Run()
+        #region Constructeurs
+        public Launcher()
         {
-            while (_launcherOuvert)
-            {
-                Console.Clear();
-
-                AfficherMenu();
-
-                string? choix = LireChoix();
-
-                TraiterChoix(choix);
-
-                if (_launcherOuvert)
-                {
-                    Console.WriteLine();
-                    Console.WriteLine("Appuyez sur une touche pour continuer...");
-                    Console.ReadKey();
-                }
-            }
+            _versionManager = new VersionManager();
+            _javaManager = new JavaManager();
+            _gameDirectory = new GameDirectory();
+            _versionManifestManager = new VersionManifestManager(_gameDirectory);
         }
+        #endregion
 
+        #region Methodes Privées
         /// <summary>
         /// Affiche le menu principal du launcher dans la console.
         /// </summary>
@@ -76,10 +64,10 @@ namespace LauncherMinecraftConsoleVersion.Core
         }
 
         /// <summary>
-        /// Traite le choix de l'utilisateur en fonction de l'option sélectionnée dans le menu.
+        /// Traite le choix de l'utilisateur et effectue l'action correspondante.
         /// </summary>
         /// <param name="choix">Le choix de l'utilisateur.</param>
-        private void TraiterChoix(string? choix)
+        private async Task TraiterChoixAsync(string? choix)
         {
             switch (choix)
             {
@@ -92,7 +80,7 @@ namespace LauncherMinecraftConsoleVersion.Core
                     break;
 
                 case "3":
-                    LancerMinecraft();
+                    await LancerMinecraftAsync();
                     break;
 
                 case "4":
@@ -168,24 +156,51 @@ namespace LauncherMinecraftConsoleVersion.Core
                 Console.WriteLine("Veuillez entrer un nombre.");
             }
         }
+        #endregion
 
+        #region Methodes Publiques
+        /// <summary>
+        /// Lance le launcher et gère l'affichage du menu et les interactions avec l'utilisateur.
+        /// </summary>
+        public async Task Run()
+        {
+            while (_launcherOuvert)
+            {
+                Console.Clear();
+
+                AfficherMenu();
+
+                string? choix = LireChoix();
+
+                await TraiterChoixAsync(choix);
+
+                if (_launcherOuvert)
+                {
+                    Console.WriteLine();
+                    Console.WriteLine("Appuyez sur une touche pour continuer...");
+                    Console.ReadKey();
+                }
+            }
+        }
+        #endregion
+
+        #region Methode de lancement minecraft
         /// <summary>
         /// Lance Minecraft avec la version actuellement sélectionnée.
         /// </summary>
-        private void LancerMinecraft()
+        private async Task LancerMinecraftAsync()
         {
             Console.WriteLine(" ===============================================================");
             Console.WriteLine(" | Lancement de Minecraft avec la version sélectionnée...      |");
             Console.WriteLine(" ===============================================================");
             Console.WriteLine();
 
-            // Vérifie si Java est disponible
+            // ---- Vérifie si Java est disponible
             if (!_javaManager.TryDetectJava())
             {
                 Console.WriteLine("Java n'est pas disponible.");
                 return;
             }
-
             if (!_javaManager.TryDetectJavaPath())
             {
                 Console.WriteLine("Chemin de Java non trouvé.");
@@ -195,13 +210,31 @@ namespace LauncherMinecraftConsoleVersion.Core
             Console.WriteLine($"> Vérification de Java : \n " +
                 $"- Version : {_javaManager.Version} \n " +
                 $"- Chemin : {_javaManager.Path}");
-
             Console.WriteLine("--");
+            // ----
+
+            // ---- Vérifie si le répertoire du jeu est prêt
+            if (!_gameDirectory.EnsureStructureExists())
+            {
+                Console.WriteLine("Impossible de préparer les répertoires de SCALDIUM.");
+                return;
+            }
+            Console.WriteLine();
+            Console.WriteLine("Préparation des fichiers Minecraft...");
+            // ----
+            // Télécharge les métadonnées de la version sélectionnée
+            MinecraftVersionMetadata? metadata = await _versionManifestManager.DownloadVersionMetadataAsync(_versionManager.SelectedVersion.Id);
+            if (metadata == null)
+            {
+                Console.WriteLine("La préparation de Minecraft a échoué. Lancement annulé.");
+                return;
+            }
+            // ----
 
             // Création de la configuration de lancement avec la version sélectionnée
             LaunchConfiguration configuration = new LaunchConfiguration(_versionManager.SelectedVersion);
             // Création des arguments de lancement à partir de la configuration
-            LaunchArguments arguments = new LaunchArguments(configuration);
+            LaunchArguments arguments = new LaunchArguments(configuration, _gameDirectory, metadata);
 
             Console.WriteLine($"> Lancement de Minecraft : \n " +
                 $"- Version : {configuration.Version.Id}\n " +
@@ -213,30 +246,20 @@ namespace LauncherMinecraftConsoleVersion.Core
                 return;
             }
 
+            // Mise en place des informations de démarrage pour le processus Java --------------------------------
             ProcessStartInfo startInfo = new ProcessStartInfo();
 
             startInfo.FileName = _javaManager.Path;
-            startInfo.Arguments = arguments.ToCommandLine();
+            startInfo.UseShellExecute = false;
+            startInfo.WorkingDirectory = _gameDirectory.RootPath;
 
-            // NON FONCTIONNEL POUR L'INSTANT, IL FAUT TROUVER UNE SOLUTION POUR LANCER MINECRAFT DANS LA CONSOLE
-            try
+            // Ajouter les arguments un par un.
+            foreach (string argument in arguments.Arguments)
             {
-                Process? process = Process.Start(startInfo);
-
-                if (process == null)
-                {
-                    Console.WriteLine("Impossible de démarrer le processus Java.");
-                    return;
-                }
-
-                Console.WriteLine("Le processus Java a démarré.");
-
-            }
-            catch (Exception e)
-            {
-                Console.WriteLine($"Erreur lors du lancement du processus Java : {e.Message}");
+                startInfo.ArgumentList.Add(argument);
             }
             // ---------------------------------------------------------------------------------------------------
         }
+        #endregion
     }
 }
