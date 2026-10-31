@@ -230,6 +230,16 @@ namespace LauncherMinecraftConsoleVersion.Core
                 return;
             }
             // ----
+            // Télécharge l'index des ressources pour la version sélectionnée
+            AssetManager assetManager = new AssetManager(_gameDirectory);
+            AssetIndexMetadata? assetIndex = await assetManager.DownloadAssetIndexAsync(metadata);
+
+            if (assetIndex == null)
+            {
+                Console.WriteLine("Impossible de préparer les ressources.");
+                return;
+            }
+            // ----
 
             // Création de la configuration de lancement avec la version sélectionnée
             LaunchConfiguration configuration = new LaunchConfiguration(_versionManager.SelectedVersion);
