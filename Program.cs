@@ -1,18 +1,16 @@
-﻿using LauncherMinecraftConsoleVersion.Game;
+﻿using LauncherMinecraftConsoleVersion.Core;
+using LauncherMinecraftConsoleVersion.Game;
 using LauncherMinecraftConsoleVersion.Minecraft;
 
-namespace LauncherMinecraftConsoleVersion;
-
-public class Program
+namespace LauncherMinecraftConsoleVersion
 {
-    public static async Task Main()
+    public class Program
     {
-        GameDirectory gameDirectory = new GameDirectory();
-        VersionManifestManager manager = new VersionManifestManager(gameDirectory);
+        public static async Task Main()
+        {
+            Launcher launcher = new Launcher();
 
-        await manager.DownloadVersionMetadataAsync("1.21.1");
-
-        Console.WriteLine("Appuie sur une touche pour quitter.");
-        Console.ReadKey();
+            await launcher.Run();
+        }
     }
 }

@@ -3,8 +3,9 @@ using System.Text.Json.Serialization;
 
 namespace LauncherMinecraftConsoleVersion.Minecraft
 {
+    #region Constructeur
     /// <summary>
-    /// Représente les métadonnées d'une version spécifique de Minecraft, y compris son identifiant, sa classe principale et les informations sur la version de Java requise.
+    /// Représente les métadonnées d'une version spécifique de Minecraft.
     /// </summary>
     public class MinecraftVersionMetadata
     {
@@ -22,21 +23,30 @@ namespace LauncherMinecraftConsoleVersion.Minecraft
 
         [JsonPropertyName("downloads")]
         public MinecraftVersionDownloads? Downloads { get; set; }
+
+
+        [JsonPropertyName("assets")]
+        public string Assets { get; set; } = "";
+
+        [JsonPropertyName("assetIndex")]
+        public MinecraftAssetIndex? AssetIndex { get; set; }
     }
+    #endregion
 
-    // ------------------------------------------------------------------
+    #region Classes publiques
 
+    #region Métadonnées Java
     /// <summary>
-    /// Représente les métadonnées de la version de Java requise pour exécuter une version spécifique de Minecraft, y compris le numéro de version majeur.
+    /// Représente la version majeure de Java requise par Minecraft.
     /// </summary>
     public class JavaVersionMetadata
     {
         [JsonPropertyName("majorVersion")]
         public int MajorVersion { get; set; }
     }
+    #endregion
 
-    // ------------------------------------------------------------------
-
+    #region Téléchargement du client Minecraft
     /// <summary>
     /// Représente les fichiers téléchargeables d'une version de Minecraft.
     /// </summary>
@@ -45,8 +55,6 @@ namespace LauncherMinecraftConsoleVersion.Minecraft
         [JsonPropertyName("client")]
         public MinecraftClientDownload? Client { get; set; }
     }
-
-    // ------------------------------------------------------------------
 
     /// <summary>
     /// Représente le fichier JAR du client Minecraft.
@@ -62,11 +70,11 @@ namespace LauncherMinecraftConsoleVersion.Minecraft
         [JsonPropertyName("size")]
         public long Size { get; set; }
     }
+    #endregion
 
-    // ------------------------------------------------------------------
-
+    #region Bibliothèques Minecraft
     /// <summary>
-    /// Représente une bibliothèque utilisée par une version spécifique de Minecraft, y compris son nom.
+    /// Représente une bibliothèque utilisée par Minecraft.
     /// </summary>
     public class MinecraftLibrary
     {
@@ -80,10 +88,8 @@ namespace LauncherMinecraftConsoleVersion.Minecraft
         public List<MinecraftLibraryRule>? Rules { get; set; }
     }
 
-    // ------------------------------------------------------------------
-
     /// <summary>
-    /// Représente les fichiers téléchargeables d'une bibliothèque Minecraft, y compris l'artéfact principal et les classifiers optionnels.
+    /// Représente les fichiers téléchargeables d'une bibliothèque.
     /// </summary>
     public class MinecraftLibraryDownloads
     {
@@ -94,10 +100,8 @@ namespace LauncherMinecraftConsoleVersion.Minecraft
         public Dictionary<string, MinecraftLibraryArtifact>? Classifiers { get; set; }
     }
 
-    // ------------------------------------------------------------------
-
     /// <summary>
-    /// Représente un artéfact de bibliothèque Minecraft, y compris son chemin et son URL de téléchargement.
+    /// Représente un artefact de bibliothèque Minecraft.
     /// </summary>
     public class MinecraftLibraryArtifact
     {
@@ -110,11 +114,11 @@ namespace LauncherMinecraftConsoleVersion.Minecraft
         [JsonPropertyName("sha1")]
         public string? Sha1 { get; set; }
     }
+    #endregion
 
-    // ------------------------------------------------------------------
-
+    #region Règles de compatibilité des bibliothèques
     /// <summary>
-    /// Représente une règle de bibliothèque Minecraft, y compris l'action à effectuer et les conditions du système d'exploitation.
+    /// Représente une règle de compatibilité d'une bibliothèque.
     /// </summary>
     public class MinecraftLibraryRule
     {
@@ -125,10 +129,8 @@ namespace LauncherMinecraftConsoleVersion.Minecraft
         public MinecraftLibraryRuleOS? OS { get; set; }
     }
 
-    // ------------------------------------------------------------------
-
     /// <summary>
-    /// Représente les conditions du système d'exploitation pour une règle de bibliothèque Minecraft, y compris le nom, l'architecture et la version du système d'exploitation.
+    /// Représente les conditions du système d'exploitation.
     /// </summary>
     public class MinecraftLibraryRuleOS
     {
@@ -141,4 +143,30 @@ namespace LauncherMinecraftConsoleVersion.Minecraft
         [JsonPropertyName("version")]
         public string? Version { get; set; }
     }
+    #endregion
+
+    #region Ressources Minecraft
+    /// <summary>
+    /// Représente l'index des ressources d'une version de Minecraft.
+    /// </summary>
+    public class MinecraftAssetIndex
+    {
+        [JsonPropertyName("id")]
+        public string Id { get; set; } = "";
+
+        [JsonPropertyName("url")]
+        public string Url { get; set; } = "";
+
+        [JsonPropertyName("sha1")]
+        public string? Sha1 { get; set; }
+
+        [JsonPropertyName("size")]
+        public long Size { get; set; }
+
+        [JsonPropertyName("totalSize")]
+        public long TotalSize { get; set; }
+    }
+    #endregion
+    
+    #endregion
 }

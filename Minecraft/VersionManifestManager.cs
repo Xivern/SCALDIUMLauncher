@@ -250,6 +250,9 @@ namespace LauncherMinecraftConsoleVersion.Minecraft
             }
             Console.WriteLine($"Version : {metadata.Id}");
             Console.WriteLine($"Classe principale : {metadata.MainClass}");
+            Console.WriteLine();
+            Console.WriteLine($"Identifiant des ressources : {metadata.Assets}");
+            Console.WriteLine($"URL de l'index : {metadata.AssetIndex?.Url}");
 
             // Etape 6 : Télécharge le fichier client Minecraft pour cette version. ---------------------------------------
             bool clientPret = await DownloadClientAsync(metadata);
