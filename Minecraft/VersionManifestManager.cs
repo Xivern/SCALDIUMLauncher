@@ -11,6 +11,7 @@ using LauncherMinecraftConsoleVersion.Game;
 
 namespace LauncherMinecraftConsoleVersion.Minecraft
 {
+    #region Classes publiques
     /// <summary>
     /// RSeprésente le document principal, qui contient la liste des versions.
     /// </summary>
@@ -19,8 +20,6 @@ namespace LauncherMinecraftConsoleVersion.Minecraft
         [JsonPropertyName("versions")]
         public List<VersionManifestEntry> Versions { get; set; } = new();
     }
-
-    // ------------------------------------------------------------------
 
     /// <summary>
     /// Représente une entrée de cette liste, avec son identifiant et son URL.
@@ -33,28 +32,20 @@ namespace LauncherMinecraftConsoleVersion.Minecraft
         [JsonPropertyName("url")]
         public string Url { get; set; } = "";
     }
-
-    // ------------------------------------------------------------------
+    #endregion
 
     /// <summary>
     /// Classe responsable de la gestion du manifeste des versions de Minecraft.
     /// </summary>
     public class VersionManifestManager
     {
+        #region Champs privés
         private readonly GameDirectory _gameDirectory;
+        private readonly HttpClient _httpClient = new HttpClient();         // Client HTTP utilisé pour effectuer les requêtes vers le manifeste des versions de Minecraft.
+        private const string ManifestUrl = "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json";   //URL du manifeste des versions de Minecraft.
+        #endregion
 
-        /// <summary>
-        /// Client HTTP utilisé pour effectuer les requêtes vers le manifeste des versions de Minecraft.
-        /// </summary>
-        private readonly HttpClient _httpClient = new HttpClient();
-
-        /// <summary>
-        /// URL du manifeste des versions de Minecraft.
-        /// </summary>
-        private const string ManifestUrl = "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json";
-
-        // --------------------------------------------------------------
-
+        #region Constructeur
         /// <summary>
         /// Initialise une nouvelle instance de la classe VersionManifestManager avec le répertoire du jeu spécifié.
         /// </summary>
@@ -63,9 +54,9 @@ namespace LauncherMinecraftConsoleVersion.Minecraft
         {
             _gameDirectory = gameDirectory;
         }
+        #endregion
 
-        // --------------------------------------------------------------
-
+        #region Méthodes publiques
         /// <summary>
         /// Recherche une version spécifique dans le manifeste des versions de Minecraft en utilisant son identifiant.
         /// </summary>
@@ -238,7 +229,7 @@ namespace LauncherMinecraftConsoleVersion.Minecraft
                 return null;
             }
             string metadataJson = await _httpClient.GetStringAsync(version.Url);
-            
+
             // Etape 4 : Désérialiser les métadonnées et afficher les informations. ---------------------------------------
             MinecraftVersionMetadata? metadata = JsonSerializer.Deserialize<MinecraftVersionMetadata>(metadataJson);
 
@@ -352,5 +343,6 @@ namespace LauncherMinecraftConsoleVersion.Minecraft
 
             return metadata;
         }
+        #endregion 
     }
 }
