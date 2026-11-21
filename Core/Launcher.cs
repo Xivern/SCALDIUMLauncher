@@ -1,8 +1,9 @@
-﻿using LauncherMinecraftConsoleVersion.Java;
+﻿using LauncherMinecraftConsoleVersion.Game;
+using LauncherMinecraftConsoleVersion.Java;
 using LauncherMinecraftConsoleVersion.Minecraft;
-using LauncherMinecraftConsoleVersion.Game;
 using System;
 using System.Diagnostics;
+using System.Text.Json;
 
 namespace LauncherMinecraftConsoleVersion.Core
 {
@@ -230,6 +231,24 @@ namespace LauncherMinecraftConsoleVersion.Core
                 return;
             }
             // ----
+            // ---- Affiche les arguments conditionnels du jeu si disponibles
+            if (metadata.Arguments != null)
+            {
+                Console.WriteLine("\nArguments conditionnels du jeu :");
+
+                for (int i = 0; i < metadata.Arguments.Game.Count; i++)
+                {
+                    JsonElement argument = metadata.Arguments.Game[i];
+
+                    if (argument.ValueKind == JsonValueKind.Object)
+                    {
+                        Console.WriteLine($"\nIndex : {i}");
+                        Console.WriteLine(argument.GetRawText());
+                    }
+                }
+            }
+            // ----
+
             // Télécharge l'index des ressources pour la version sélectionnée
             AssetManager assetManager = new AssetManager(_gameDirectory);
             AssetIndexMetadata? assetIndex = await assetManager.DownloadAssetIndexAsync(metadata);
