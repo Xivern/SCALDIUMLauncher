@@ -15,6 +15,12 @@ namespace LauncherMinecraftConsoleVersion.Minecraft
         [JsonPropertyName("mainClass")]
         public string MainClass { get; set; } = "";
 
+        [JsonPropertyName("type")]
+        public string Type { get; set; } = "";
+
+        [JsonPropertyName("arguments")]
+        public MinecraftArgumentsMetadata? Arguments { get; set; }
+
         [JsonPropertyName("javaVersion")]
         public JavaVersionMetadata? JavaVersion { get; set; }
 
@@ -23,7 +29,6 @@ namespace LauncherMinecraftConsoleVersion.Minecraft
 
         [JsonPropertyName("downloads")]
         public MinecraftVersionDownloads? Downloads { get; set; }
-
 
         [JsonPropertyName("assets")]
         public string Assets { get; set; } = "";
