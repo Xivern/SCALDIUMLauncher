@@ -4,6 +4,9 @@ using LauncherMinecraftConsoleVersion.Minecraft;
 using System;
 using System.Diagnostics;
 using System.Text.Json;
+using LauncherMinecraftConsoleVersion.Player;
+using Microsoft.Identity.Client;
+using System.Net.Http;
 
 namespace LauncherMinecraftConsoleVersion.Core
 {
@@ -49,7 +52,8 @@ namespace LauncherMinecraftConsoleVersion.Core
             Console.WriteLine("1. Afficher les versions");
             Console.WriteLine("2. Choisir une version");
             Console.WriteLine("3. Lancer Minecraft");
-            Console.WriteLine("4. Quitter");
+            Console.WriteLine("4. Tester la connexion Microsoft");
+            Console.WriteLine("5. Quitter");
 
             Console.WriteLine();
             Console.Write("Votre choix : ");
@@ -85,6 +89,10 @@ namespace LauncherMinecraftConsoleVersion.Core
                     break;
 
                 case "4":
+                    await TesterConnexionMicrosoftAsync();
+                    break;
+
+                case "5":
                     _launcherOuvert = false;
                     Console.WriteLine("Fermeture du launcher...");
                     break;
@@ -92,6 +100,70 @@ namespace LauncherMinecraftConsoleVersion.Core
                 default:
                     Console.WriteLine("Choix invalide.");
                     break;
+            }
+        }
+
+        /// <summary>
+        /// Teste la connexion Microsoft et les étapes d'authentification Xbox Live, XSTS et Minecraft Services.
+        /// </summary>
+        private async Task TesterConnexionMicrosoftAsync()
+        {
+            Console.WriteLine("Connexion à Microsoft...");
+            Console.WriteLine();
+
+            MicrosoftAuthenticator authenticator = new MicrosoftAuthenticator();
+
+            try
+            {
+                // ÉTAPE 1 : Microsoft
+                AuthenticationResult result = await authenticator.SignInAsync();
+
+                Console.WriteLine("Authentification Microsoft réussie !");
+                Console.WriteLine($"Compte : {result.Account.Username}");
+
+                // ÉTAPE 2 : Xbox Live
+                Console.WriteLine();
+                Console.WriteLine("Authentification auprès de Xbox Live...");
+
+                XboxAuthenticator xboxAuthenticator = new XboxAuthenticator();
+                XboxAuthenticationResult xboxResult = await xboxAuthenticator.AuthenticateAsync(result.AccessToken);
+
+                Console.WriteLine("Authentification Xbox Live réussie !");
+
+                // ÉTAPE 3 : XSTS
+                Console.WriteLine();
+                Console.WriteLine("Authentification auprès de XSTS...");
+
+                XstsAuthenticator xstsAuthenticator = new XstsAuthenticator();
+                XstsAuthenticationResult xstsResult = await xstsAuthenticator.AuthenticateAsync(xboxResult.Token);
+
+                Console.WriteLine("Authentification XSTS réussie !");
+
+                // ÉTAPE 4 : Minecraft Services
+                Console.WriteLine();
+                Console.WriteLine("Authentification auprès de Minecraft Services...");
+
+                MinecraftAuthenticator minecraftAuthenticator = new MinecraftAuthenticator();
+
+                MinecraftAuthenticationResult minecraftResult = await minecraftAuthenticator.AuthenticateAsync(xstsResult.Token, xstsResult.UserHash);
+
+                Console.WriteLine("Authentification Minecraft réussie !");
+                Console.WriteLine($"Durée de validité du jeton : {minecraftResult.ExpiresIn} secondes");
+
+                Console.WriteLine();
+                Console.WriteLine("Les quatre étapes d'authentification ont réussi !");
+            }
+            catch (HttpRequestException ex)
+            {
+                Console.WriteLine();
+                Console.WriteLine("Erreur lors d'une requête d'authentification.");
+                Console.WriteLine(ex.Message);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine();
+                Console.WriteLine("Échec de l'authentification.");
+                Console.WriteLine(ex.Message);
             }
         }
 

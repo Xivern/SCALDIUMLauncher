@@ -1,94 +1,125 @@
 # SCALDIUM
 
-**SCALDIUM** est un launcher Minecraft personnalisé développé en C# avec .NET. Son objectif est de proposer une solution centralisée pour préparer et lancer Minecraft Java Edition, gérer les versions du jeu et, à terme, simplifier la configuration nécessaire pour rejoindre un serveur moddé.
+**SCALDIUM** is a custom Minecraft launcher developed in C# using .NET 10. Its goal is to provide a centralized solution for preparing and launching Minecraft: Java Edition, managing game versions, and eventually simplifying the configuration required to join modded Minecraft servers.
 
-Le projet est actuellement en développement. Il permet déjà de récupérer les métadonnées officielles de Minecraft, de télécharger et vérifier les fichiers nécessaires à une installation, de préparer les bibliothèques Java, les ressources et les natives du jeu.
+The project is currently under development. It can already retrieve official Minecraft metadata, download and verify the files required for a game installation, prepare Java libraries, game assets, and native libraries.
 
-Le développement se concentre désormais sur la finalisation des arguments de lancement et l'exécution réelle de Minecraft.
+Development is currently focused on completing the game launch process and implementing Microsoft account authentication and Minecraft profile management.
 
-## Objectifs du projet
+## Project Goals
 
-SCALDIUM vise à proposer les fonctionnalités suivantes :
+SCALDIUM aims to provide the following features:
 
-- **Gestion des versions Minecraft** : rechercher, sélectionner et préparer les versions du jeu.
-- **Détection de Java** : vérifier la disponibilité de Java, identifier sa version et retrouver son exécutable.
-- **Gestion des répertoires** : organiser les fichiers du jeu dans un espace dédié à SCALDIUM.
-- **Récupération des métadonnées officielles** : consulter le manifeste Minecraft et récupérer les informations propres à une version.
-- **Gestion des bibliothèques** : télécharger les fichiers JAR nécessaires et vérifier leur intégrité à l'aide de leur empreinte SHA-1 lorsqu'elle est disponible.
-- **Compatibilité des bibliothèques** : interpréter les règles des métadonnées et filtrer les bibliothèques selon le système d'exploitation et certaines variantes d'architecture.
-- **Gestion des ressources** : récupérer l'index des ressources, télécharger les fichiers correspondants et vérifier leur intégrité.
-- **Préparation du lancement** : construire le classpath, extraire les bibliothèques natives et préparer les arguments Java.
-- **Gestion des profils de jeu** : prévoir des configurations adaptées aux différents environnements.
-- **Support du modding** : intégrer progressivement un loader et les mods nécessaires au serveur ciblé.
+- **Minecraft Version Management**: Retrieve, select, and prepare different Minecraft versions.
+- **Java Detection**: Check Java availability, identify its version, and locate its executable.
+- **Directory Management**: Organize game files in a dedicated SCALDIUM directory.
+- **Official Metadata Retrieval**: Retrieve the official Minecraft version manifest and version-specific metadata.
+- **Library Management**: Download required JAR files and verify their integrity using SHA-1 hashes when available.
+- **Library Compatibility**: Evaluate metadata rules and filter libraries according to the operating system and supported architecture variants.
+- **Asset Management**: Retrieve asset indexes, download corresponding files, and verify their integrity.
+- **Launch Preparation**: Build the classpath, extract native libraries, and prepare Java launch arguments.
+- **Microsoft Authentication**: Authenticate users through their personal Microsoft accounts.
+- **Xbox Live and XSTS Authentication**: Implement the authentication flow required by Minecraft Services.
+- **Player Profile Management**: Retrieve and manage Minecraft player information.
+- **Game Profiles**: Support different game configurations and environments.
+- **Modding Support**: Gradually integrate mod loaders and the mods required by targeted servers.
 
-## État du développement
+## Development Status
 
-### Fonctionnalités implémentées
+### Implemented Features
 
-- [x] Structure initiale du launcher en C#.
-- [x] Menu console pour naviguer entre les options du launcher.
-- [x] Liste des versions configurées dans le launcher.
-- [x] Sélection et mémorisation de la version choisie.
-- [x] Détection de Java et récupération de sa version.
-- [x] Recherche du chemin de l'exécutable Java sous Windows.
-- [x] Création des répertoires de travail de SCALDIUM.
-- [x] Requête HTTP vers le manifeste officiel des versions Minecraft.
-- [x] Recherche d'une version précise dans le manifeste.
-- [x] Téléchargement des métadonnées propres à une version.
-- [x] Lecture de l'identifiant de version, de la classe principale et de la version majeure de Java requise.
-- [x] Modélisation des métadonnées des bibliothèques et de leurs règles de plateforme.
-- [x] Téléchargement des bibliothèques disposant d'un artefact téléchargeable.
-- [x] Vérification SHA-1 des fichiers lorsque l'empreinte est fournie.
-- [x] Détection des fichiers déjà présents et valides afin d'éviter les téléchargements inutiles.
-- [x] Détection des fichiers existants dont l'empreinte est incorrecte et remplacement après vérification d'une nouvelle copie.
-- [x] Filtrage des bibliothèques selon les règles du système d'exploitation.
-- [x] Filtrage ciblé de certaines variantes natives incompatibles avec l'architecture Windows x64.
-- [x] Téléchargement du fichier principal de Minecraft (`client.jar`).
-- [x] Préparation du classpath à partir des bibliothèques sélectionnées.
-- [x] Extraction des bibliothèques natives dans un répertoire dédié à la version.
-- [x] Récupération des métadonnées de l'index des ressources.
-- [x] Téléchargement et enregistrement de l'index des ressources.
-- [x] Téléchargement des ressources Minecraft à partir de leur hash SHA-1.
-- [x] Vérification de la taille et de l'intégrité des ressources téléchargées.
-- [x] Réutilisation des ressources déjà présentes et valides.
-- [x] Téléchargement simultané de plusieurs ressources avec une limite de concurrence.
-- [x] Affichage de la progression des téléchargements dans la console.
+- [x] Initial launcher structure in C#.
+- [x] Console menu for navigating launcher options.
+- [x] Listing available Minecraft versions.
+- [x] Selecting and storing the selected Minecraft version.
+- [x] Java detection and version retrieval.
+- [x] Locating the Java executable on Windows.
+- [x] Creating SCALDIUM working directories.
+- [x] HTTP requests to the official Minecraft version manifest.
+- [x] Searching for specific Minecraft versions in the manifest.
+- [x] Downloading version-specific metadata.
+- [x] Reading version IDs, main classes, and required Java versions.
+- [x] Modeling Minecraft library metadata and platform rules.
+- [x] Downloading libraries with available downloadable artifacts.
+- [x] SHA-1 verification when hashes are provided.
+- [x] Detecting existing valid files to avoid unnecessary downloads.
+- [x] Detecting corrupted files and replacing them after downloading a verified copy.
+- [x] Filtering libraries according to operating system rules.
+- [x] Filtering certain incompatible native library variants for Windows x64.
+- [x] Downloading the main Minecraft client JAR.
+- [x] Building the classpath from selected libraries.
+- [x] Extracting native libraries into version-specific directories.
+- [x] Retrieving Minecraft asset index metadata.
+- [x] Downloading and storing asset indexes.
+- [x] Downloading Minecraft assets using their SHA-1 hashes.
+- [x] Verifying downloaded asset sizes and integrity.
+- [x] Reusing existing valid assets.
+- [x] Downloading multiple assets simultaneously with concurrency limits.
+- [x] Displaying download progress in the console.
+- [x] Microsoft account authentication using Microsoft Authentication Library (MSAL).
+- [x] Xbox Live authentication using the Microsoft access token.
+- [x] XSTS authentication using the Xbox Live token.
+- [x] Retrieving Xbox Live authentication tokens and user hashes.
 
-### En cours de développement
+### In Progress
 
-- [ ] Généralisation et finalisation des règles de compatibilité des bibliothèques.
-- [ ] Gestion complète des architectures et des variantes natives.
-- [ ] Génération des arguments de lancement à partir des métadonnées officielles.
-- [ ] Gestion des variables et arguments spécifiques à Minecraft.
-- [ ] Vérification complète de la compatibilité entre la version du jeu et Java.
-- [ ] Finalisation du lancement fonctionnel de Minecraft.
-- [ ] Gestion des sorties et des erreurs du processus Java.
+- [ ] Minecraft Services authentication using the XSTS token.
+- [ ] Obtaining authorization for the SCALDIUM application Client ID.
+- [ ] Retrieving the authenticated Minecraft player profile.
+- [ ] Verifying Minecraft: Java Edition ownership.
+- [ ] Integrating authenticated player information into the launcher.
+- [ ] Completing Minecraft library compatibility rules.
+- [ ] Supporting all relevant architectures and native library variants.
+- [ ] Generating launch arguments from official Minecraft metadata.
+- [ ] Handling Minecraft-specific variables and arguments.
+- [ ] Fully validating compatibility between Minecraft versions and Java.
+- [ ] Completing the actual Minecraft launch process.
+- [ ] Managing Java process output and errors.
 
-### Fonctionnalités prévues
+### Planned Features
 
-- [ ] Gestion des profils et configurations de jeu.
-- [ ] Intégration d'un loader de mods adapté au serveur ciblé.
-- [ ] Installation, mise à jour et vérification des mods.
-- [ ] Synchronisation des fichiers avec la configuration du serveur.
-- [ ] Interface graphique.
-- [ ] Amélioration du suivi des téléchargements et de la gestion des erreurs.
-- [ ] Gestion plus complète des mises à jour et de la réparation des fichiers.
+- [ ] Game profile and configuration management.
+- [ ] Integration of a mod loader suitable for the targeted server.
+- [ ] Mod installation, updating, and verification.
+- [ ] Synchronization of files with server configurations.
+- [ ] Graphical user interface.
+- [ ] Improved download monitoring and error handling.
+- [ ] More comprehensive update and file repair systems.
+- [ ] Secure authentication session persistence.
 
-## Version Minecraft ciblée
+## Target Minecraft Version
 
-La première version ciblée pour le développement est **Minecraft Java Edition 1.21.1**.
+The initial development target is **Minecraft: Java Edition 1.21.1**.
 
-SCALDIUM récupère les métadonnées officielles de cette version et les utilise pour identifier la classe principale, la version de Java requise et les bibliothèques associées.
+SCALDIUM retrieves the official metadata for this version and uses it to identify the main class, required Java version, and associated libraries.
 
-Minecraft 1.21.1 requiert **Java 21**.
+Minecraft 1.21.1 requires **Java 21**.
 
-Le téléchargement du client, des bibliothèques et des ressources a été réalisé. Les fichiers téléchargés sont vérifiés lorsque les informations d'intégrité sont disponibles. Les bibliothèques natives sont également extraites et le classpath est préparé.
+The client JAR, libraries, and assets can already be downloaded and prepared. Downloaded files are verified whenever integrity information is available. Native libraries are also extracted, and the classpath is prepared.
 
-La génération complète des arguments de lancement et la validation de l'exécution réelle du jeu restent à finaliser.
+The complete generation of launch arguments and validation of the actual game execution are still in progress.
 
-## Architecture du projet
+## Authentication System
 
-L'organisation actuelle sépare progressivement les responsabilités du launcher :
+SCALDIUM uses Microsoft Authentication Library (MSAL) to authenticate users through their personal Microsoft accounts.
+
+The authentication process is designed around the following sequence:
+
+1. **Microsoft Authentication**: Authenticate the user and obtain a Microsoft access token.
+2. **Xbox Live Authentication**: Exchange the Microsoft token for an Xbox Live authentication token.
+3. **XSTS Authentication**: Exchange the Xbox Live token for an XSTS token intended for Minecraft Services.
+4. **Minecraft Services Authentication**: Exchange the XSTS credentials for a Minecraft access token.
+5. **Minecraft Profile Retrieval**: Retrieve the player's Minecraft profile and verify game ownership.
+
+The first three authentication stages have been implemented and successfully tested.
+
+Minecraft Services currently rejects the application's Client ID with an `Invalid app registration` HTTP 403 response. Authorization for the application is being pursued.
+
+Access tokens are sensitive credentials and must never be displayed in the console or committed to the repository.
+
+## Project Architecture
+
+The project follows a modular structure, progressively separating the responsibilities of each launcher component.
 
 ```text
 LauncherMinecraftConsoleVersion/
@@ -108,47 +139,63 @@ LauncherMinecraftConsoleVersion/
 │   ├── ClasspathBuilder.cs
 │   ├── NativeLibraryExtractor.cs
 │   ├── AssetIndexMetadata.cs
-│   └── AssetManager.cs
+│   ├── AssetManager.cs
+│   ├── MinecraftArgumentsMetadata.cs
+│   ├── MinecraftArgumentRule.cs
+│   └── MinecraftArgumentRuleEvaluator.cs
+├── Player/
+│   ├── PlayerProfile.cs
+│   ├── OfflinePlayerUUID.cs
+│   ├── MicrosoftAuthenticator.cs
+│   ├── XboxAuthenticator.cs
+│   ├── XstsAuthenticator.cs
+│   └── MinecraftAuthenticator.cs
 └── Game/
     └── GameDirectory.cs
 ```
 
-Cette arborescence représente l'organisation actuelle du projet. Elle pourra être ajustée au fur et à mesure de l'ajout de nouveaux composants.
+This structure represents the current organization of the project and may evolve as additional components are introduced.
 
-### Responsabilités des composants
+### Component Responsibilities
 
-| Composant | Responsabilité |
+| Component | Responsibility |
 |---|---|
-| `Program` | Point d'entrée de l'application. |
-| `Launcher` | Gère le menu console et coordonne les opérations du launcher. |
-| `JavaManager` | Vérifie la disponibilité de Java et identifie son exécutable. |
-| `MinecraftVersion` | Représente une version Minecraft. |
-| `VersionManager` | Gère les versions disponibles et la version sélectionnée. |
-| `LaunchConfiguration` | Regroupe les paramètres de lancement. |
-| `LaunchArguments` | Prépare les arguments du processus de lancement. |
-| `VersionManifestManager` | Récupère le manifeste et les métadonnées, puis gère le téléchargement du client et des bibliothèques. |
-| `MinecraftVersionMetadata` | Représente les informations extraites des métadonnées Minecraft, notamment les bibliothèques et leurs règles. |
-| `LibraryRuleEvaluator` | Évalue les règles de compatibilité et certaines variantes d'architecture. |
-| `ClasspathBuilder` | Construit le classpath nécessaire au lancement de Minecraft. |
-| `NativeLibraryExtractor` | Extrait les bibliothèques natives nécessaires à l'exécution du jeu. |
-| `AssetIndexMetadata` | Représente les informations de l'index des ressources Minecraft. |
-| `AssetManager` | Télécharge l'index et les ressources, vérifie leur intégrité et gère leur progression. |
-| `GameDirectory` | Définit et prépare les répertoires de travail du jeu. |
+| `Program` | Application entry point. |
+| `Launcher` | Manages the console menu and coordinates launcher operations. |
+| `JavaManager` | Checks Java availability and locates its executable. |
+| `MinecraftVersion` | Represents a Minecraft version. |
+| `VersionManager` | Manages available versions and the selected version. |
+| `LaunchConfiguration` | Stores game launch configuration parameters. |
+| `LaunchArguments` | Prepares the arguments required to start Minecraft. |
+| `VersionManifestManager` | Retrieves the version manifest and metadata, and manages client and library downloads. |
+| `MinecraftVersionMetadata` | Represents Minecraft version metadata, including libraries and compatibility rules. |
+| `LibraryRuleEvaluator` | Evaluates library compatibility rules and architecture variants. |
+| `ClasspathBuilder` | Builds the classpath required to launch Minecraft. |
+| `NativeLibraryExtractor` | Extracts native libraries required by the game. |
+| `AssetIndexMetadata` | Represents Minecraft asset index information. |
+| `AssetManager` | Downloads asset indexes and assets, verifies integrity, and manages download progress. |
+| `GameDirectory` | Defines and prepares the game's working directories. |
+| `PlayerProfile` | Represents a Minecraft player profile. |
+| `OfflinePlayerUUID` | Generates deterministic UUIDs for offline player profiles. |
+| `MicrosoftAuthenticator` | Handles Microsoft account authentication through MSAL. |
+| `XboxAuthenticator` | Handles Xbox Live authentication. |
+| `XstsAuthenticator` | Handles Xbox Secure Token Service authentication. |
+| `MinecraftAuthenticator` | Handles authentication requests to Minecraft Services. |
 
-## Répertoires du jeu
+## Game Directories
 
-SCALDIUM utilise un répertoire dédié nommé `.scaldium`, situé dans le dossier de données de l'utilisateur.
+SCALDIUM uses a dedicated directory named `.scaldium`, located in the user's application data directory.
 
-Sous Windows, le chemin utilisé est :
+On Windows, the path is:
 
 ```text
-%AppData%\.scaldium\
+%AppData%\\.scaldium\\
 ```
 
-La structure actuelle comprend :
+The current directory structure includes:
 
 ```text
-.sc aldium/
+.scaldium/
 ├── versions/
 ├── libraries/
 ├── assets/
@@ -159,59 +206,60 @@ La structure actuelle comprend :
 └── profiles/
 ```
 
-*Le nom réel du dossier est bien `.scaldium` (sans espace).*
+These directories are used for:
 
-Ces répertoires accueillent :
+- `versions/`: Minecraft version files, including the game client.
+- `libraries/`: Java libraries required by Minecraft.
+- `assets/indexes/`: Index files describing Minecraft assets.
+- `assets/objects/`: Downloaded assets organized by their hashes.
+- `natives/`: Extracted native libraries for each game version.
+- `profiles/`: Future game configurations and profiles.
 
-- `versions/` : les fichiers des différentes versions de Minecraft, notamment le client.
-- `libraries/` : les bibliothèques Java nécessaires au jeu.
-- `assets/indexes/` : les index décrivant les ressources Minecraft.
-- `assets/objects/` : les fichiers de ressources téléchargés et classés par hash.
-- `natives/` : les bibliothèques natives extraites pour chaque version.
-- `profiles/` : les futures configurations de jeu.
+This structure may evolve according to the requirements of game launching, mod loaders, and targeted servers.
 
-Cette organisation pourra évoluer selon les besoins du lancement, du loader et du serveur ciblé.
+## Technologies Used
 
-## Technologies utilisées
+- **C#** for launcher logic.
+- **.NET 10** as the application runtime and development framework.
+- **System.Net.Http** for HTTP requests and downloads.
+- **System.Text.Json** for JSON metadata serialization and deserialization.
+- **Microsoft.Identity.Client (MSAL)** for Microsoft account authentication.
+- **System.Diagnostics** for process detection and execution.
+- **System.Security.Cryptography** for SHA-1 hash calculation and verification.
+- **System.IO** for file and directory management.
+- **Asynchronous Programming** (`async` / `await`) for network operations and downloads.
+- **Task and SemaphoreSlim** for managing concurrent downloads.
+- **Minecraft Metadata API** for retrieving official version information.
+- **Xbox Live and XSTS APIs** for the authentication process.
 
-- **C#** pour la logique du launcher.
-- **.NET 10** pour l'exécution de l'application.
-- **System.Net.Http** pour les requêtes HTTP et les téléchargements.
-- **System.Text.Json** pour la désérialisation des métadonnées JSON.
-- **System.Diagnostics** pour la détection et l'exécution des processus.
-- **System.Security.Cryptography** pour le calcul et la vérification des empreintes SHA-1.
-- **System.IO** pour la gestion des fichiers et des répertoires.
-- **Programmation asynchrone** (`async` / `await`) pour les opérations réseau et les téléchargements.
-- **Task et SemaphoreSlim** pour gérer les téléchargements simultanés.
-- **API de métadonnées Minecraft** pour obtenir les informations officielles des versions.
+## Getting Started
 
-## Lancer le projet
+### Requirements
 
-### Prérequis
+- Windows for the currently implemented Java executable discovery and architecture detection features.
+- .NET 10 SDK.
+- Java 21 installed and accessible from the system to test the targeted Minecraft version.
+- An Internet connection to retrieve metadata and download required Minecraft files.
 
-- Windows pour les fonctionnalités actuelles de recherche du chemin Java via `where.exe` et les tests d'architecture.
-- Le SDK .NET 10.
-- Java 21 installé et accessible depuis le système pour tester la version Minecraft ciblée.
-- Une connexion Internet pour récupérer les métadonnées et télécharger les fichiers nécessaires.
+### Running the Project
 
-### Exécution
+1. Clone the repository.
+2. Open the project in Visual Studio or another .NET 10-compatible development environment.
+3. Make sure the .NET 10 SDK is installed.
+4. Build and run the application.
+5. Use the launcher menu to test Java detection, directory preparation, metadata retrieval, and Minecraft file downloads.
+6. Use the Microsoft authentication option to test the implemented Microsoft, Xbox Live, and XSTS authentication stages.
 
-1. Cloner le dépôt.
-2. Ouvrir le projet dans Visual Studio ou un environnement compatible avec .NET 10.
-3. Vérifier que le SDK .NET 10 est installé.
-4. Compiler puis exécuter l'application.
-5. Utiliser les options du launcher pour tester la détection de Java, la préparation des répertoires, la récupération des métadonnées et le téléchargement des fichiers Minecraft.
+**Important:** Minecraft 1.21.1 file downloading and preparation are operational. Microsoft, Xbox Live, and XSTS authentication have also been successfully tested. Minecraft Services authentication and the complete game launch process are still under development.
 
-**Important :** le téléchargement et la préparation des fichiers nécessaires à Minecraft 1.21.1 sont opérationnels. Le lancement complet du jeu et la validation de son exécution restent à finaliser.
+## Project Philosophy
 
-## Philosophie du projet
+SCALDIUM is designed around a modular architecture. Each component has a clearly defined responsibility to make future development, maintenance, and feature integration easier.
 
-SCALDIUM est conçu autour d'une architecture modulaire : chaque composant possède une responsabilité définie afin de faciliter les évolutions, la maintenance et l'ajout de nouvelles fonctionnalités.
+Development progresses incrementally, prioritizing an understanding of how Minecraft launchers work internally, reliable file downloads, separation of responsibilities, and reuse of existing files.
 
-Le développement progresse étape par étape, en privilégiant la compréhension du fonctionnement interne d'un launcher Minecraft, la fiabilité des fichiers téléchargés, la séparation des responsabilités et la réutilisation des fichiers déjà présents.
+The ultimate goal is to build a reliable launcher capable of preparing and launching Minecraft installations tailored to specific gaming environments, particularly modded multiplayer servers.
 
-L'objectif final est de construire un launcher fiable, capable de préparer et de lancer une installation Minecraft adaptée à un environnement de jeu spécifique, notamment dans le cadre d'un serveur moddé.
+## License
 
-## Licence
-
-Aucune licence n'est définie pour le moment. Une licence pourra être ajoutée lorsque les conditions de distribution du projet auront été déterminées.
+No license has been defined yet. A license may be added once the project's distribution terms have been determined.
