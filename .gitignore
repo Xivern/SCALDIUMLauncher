@@ -361,3 +361,22 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+# SCALDIUM - Sensitive data
+.env
+.env.*
+!.env.example
+
+# Authentication and session data
+**/tokens/
+**/sessions/
+**/auth-cache/
+**/credentials/
+
+# Local configuration containing secrets
+secrets.json
+appsettings.Local.json
+appsettings.Development.json
+
+# Logs
+*.log
