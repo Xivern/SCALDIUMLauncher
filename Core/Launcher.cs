@@ -104,9 +104,8 @@ namespace LauncherMinecraftConsoleVersion.Core
         }
 
         /// <summary>
-        /// Teste la connexion du joueur avec son compte Microsoft.
+        /// Teste la connexion Microsoft et les étapes d'authentification Xbox Live, XSTS et Minecraft Services.
         /// </summary>
-
         private async Task TesterConnexionMicrosoftAsync()
         {
             Console.WriteLine("Connexion à Microsoft...");
@@ -116,30 +115,55 @@ namespace LauncherMinecraftConsoleVersion.Core
 
             try
             {
-                // Étape 1 : authentification auprès de Microsoft
+                // ÉTAPE 1 : Microsoft
                 AuthenticationResult result = await authenticator.SignInAsync();
 
-                Console.WriteLine("Connexion Microsoft réussie !");
+                Console.WriteLine("Authentification Microsoft réussie !");
                 Console.WriteLine($"Compte : {result.Account.Username}");
 
-                // Étape 2 : authentification auprès de Xbox Live
+                // ÉTAPE 2 : Xbox Live
                 Console.WriteLine();
                 Console.WriteLine("Authentification auprès de Xbox Live...");
 
                 XboxAuthenticator xboxAuthenticator = new XboxAuthenticator();
-                XboxAuthenticationResult xboxResult = await xboxAuthenticator.AuthenticateAsync(result.AccessToken);    //NE JAMAIS AFFICHER LE JETON D'ACCES MICROSOFT, C'EST UN SECRET
+                XboxAuthenticationResult xboxResult = await xboxAuthenticator.AuthenticateAsync(result.AccessToken);
 
                 Console.WriteLine("Authentification Xbox Live réussie !");
-                Console.WriteLine("Le compte Xbox a bien été identifié.");
+
+                // ÉTAPE 3 : XSTS
+                Console.WriteLine();
+                Console.WriteLine("Authentification auprès de XSTS...");
+
+                XstsAuthenticator xstsAuthenticator = new XstsAuthenticator();
+                XstsAuthenticationResult xstsResult = await xstsAuthenticator.AuthenticateAsync(xboxResult.Token);
+
+                Console.WriteLine("Authentification XSTS réussie !");
+
+                // ÉTAPE 4 : Minecraft Services
+                Console.WriteLine();
+                Console.WriteLine("Authentification auprès de Minecraft Services...");
+
+                MinecraftAuthenticator minecraftAuthenticator = new MinecraftAuthenticator();
+
+                MinecraftAuthenticationResult minecraftResult = await minecraftAuthenticator.AuthenticateAsync(xstsResult.Token, xstsResult.UserHash);
+
+                Console.WriteLine("Authentification Minecraft réussie !");
+                Console.WriteLine($"Durée de validité du jeton : {minecraftResult.ExpiresIn} secondes");
 
                 Console.WriteLine();
-                Console.WriteLine("Toutes les étapes ont réussi !");
+                Console.WriteLine("Les quatre étapes d'authentification ont réussi !");
+            }
+            catch (HttpRequestException ex)
+            {
+                Console.WriteLine();
+                Console.WriteLine("Erreur lors d'une requête d'authentification.");
+                Console.WriteLine(ex.Message);
             }
             catch (Exception ex)
             {
                 Console.WriteLine();
                 Console.WriteLine("Échec de l'authentification.");
-                Console.WriteLine($"Erreur : {ex.Message}");
+                Console.WriteLine(ex.Message);
             }
         }
 

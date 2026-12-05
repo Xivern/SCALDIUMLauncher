@@ -21,6 +21,11 @@ namespace LauncherMinecraftConsoleVersion.Player
         #region Méthodes publiques
         public async Task<XboxAuthenticationResult> AuthenticateAsync(string microsoftAccessToken)
         {
+            if (string.IsNullOrWhiteSpace(microsoftAccessToken))
+            {
+                throw new ArgumentException("Le jeton Microsoft est vide.", nameof(microsoftAccessToken));
+            }
+
             // Prépare la requête d'authentification Xbox Live avec le jeton d'accès Microsoft fourni
             var request = new XboxAuthenticationRequest
             {
