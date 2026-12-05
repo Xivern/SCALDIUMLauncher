@@ -4,6 +4,9 @@ using LauncherMinecraftConsoleVersion.Minecraft;
 using System;
 using System.Diagnostics;
 using System.Text.Json;
+using LauncherMinecraftConsoleVersion.Player;
+using Microsoft.Identity.Client;
+using System.Net.Http;
 
 namespace LauncherMinecraftConsoleVersion.Core
 {
@@ -49,7 +52,8 @@ namespace LauncherMinecraftConsoleVersion.Core
             Console.WriteLine("1. Afficher les versions");
             Console.WriteLine("2. Choisir une version");
             Console.WriteLine("3. Lancer Minecraft");
-            Console.WriteLine("4. Quitter");
+            Console.WriteLine("4. Tester la connexion Microsoft");
+            Console.WriteLine("5. Quitter");
 
             Console.WriteLine();
             Console.Write("Votre choix : ");
@@ -85,6 +89,10 @@ namespace LauncherMinecraftConsoleVersion.Core
                     break;
 
                 case "4":
+                    await TesterConnexionMicrosoftAsync();
+                    break;
+
+                case "5":
                     _launcherOuvert = false;
                     Console.WriteLine("Fermeture du launcher...");
                     break;
@@ -92,6 +100,46 @@ namespace LauncherMinecraftConsoleVersion.Core
                 default:
                     Console.WriteLine("Choix invalide.");
                     break;
+            }
+        }
+
+        /// <summary>
+        /// Teste la connexion du joueur avec son compte Microsoft.
+        /// </summary>
+
+        private async Task TesterConnexionMicrosoftAsync()
+        {
+            Console.WriteLine("Connexion à Microsoft...");
+            Console.WriteLine();
+
+            MicrosoftAuthenticator authenticator = new MicrosoftAuthenticator();
+
+            try
+            {
+                // Étape 1 : authentification auprès de Microsoft
+                AuthenticationResult result = await authenticator.SignInAsync();
+
+                Console.WriteLine("Connexion Microsoft réussie !");
+                Console.WriteLine($"Compte : {result.Account.Username}");
+
+                // Étape 2 : authentification auprès de Xbox Live
+                Console.WriteLine();
+                Console.WriteLine("Authentification auprès de Xbox Live...");
+
+                XboxAuthenticator xboxAuthenticator = new XboxAuthenticator();
+                XboxAuthenticationResult xboxResult = await xboxAuthenticator.AuthenticateAsync(result.AccessToken);    //NE JAMAIS AFFICHER LE JETON D'ACCES MICROSOFT, C'EST UN SECRET
+
+                Console.WriteLine("Authentification Xbox Live réussie !");
+                Console.WriteLine("Le compte Xbox a bien été identifié.");
+
+                Console.WriteLine();
+                Console.WriteLine("Toutes les étapes ont réussi !");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine();
+                Console.WriteLine("Échec de l'authentification.");
+                Console.WriteLine($"Erreur : {ex.Message}");
             }
         }
 
