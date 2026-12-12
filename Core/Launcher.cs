@@ -1,12 +1,13 @@
 ﻿using LauncherMinecraftConsoleVersion.Game;
 using LauncherMinecraftConsoleVersion.Java;
 using LauncherMinecraftConsoleVersion.Minecraft;
-using System;
-using System.Diagnostics;
-using System.Text.Json;
 using LauncherMinecraftConsoleVersion.Player;
 using Microsoft.Identity.Client;
+using System;
+using System.Diagnostics;
 using System.Net.Http;
+using System.Numerics;
+using System.Text.Json;
 
 namespace LauncherMinecraftConsoleVersion.Core
 {
@@ -22,6 +23,8 @@ namespace LauncherMinecraftConsoleVersion.Core
         private readonly JavaManager _javaManager;                          // Instance de JavaManager pour gérer Java
         private readonly GameDirectory _gameDirectory;                      // Instance de GameDirectory pour gérer le répertoire du jeu
         private readonly VersionManifestManager _versionManifestManager;    // Instance de VersionManifestManager pour gérer les métadonnées des versions
+        private PlayerProfile? _playerProfile;                              // Instance de PlayerProfile pour stocker les informations du joueur
+
         #endregion
 
         #region Constructeurs
@@ -152,6 +155,21 @@ namespace LauncherMinecraftConsoleVersion.Core
 
                 Console.WriteLine();
                 Console.WriteLine("Les quatre étapes d'authentification ont réussi !");
+
+                // Récupération du profil Minecraft
+
+                Console.WriteLine();
+                Console.WriteLine("Récupération du profil Minecraft...");
+
+                MinecraftProfileManager profileManager = new MinecraftProfileManager();
+                MinecraftProfileResponse profile = await profileManager.GetProfileAsync(minecraftResult.AccessToken);
+
+                _playerProfile = new PlayerProfile(profile.Name, profile.Id, minecraftResult.AccessToken);
+
+                Console.WriteLine("Profil Minecraft récupéré !");
+                Console.WriteLine($"Pseudo : {_playerProfile.Username}");
+                Console.WriteLine($"UUID : {_playerProfile.UUID}");
+                Console.WriteLine($"Type de compte : {_playerProfile.UserType}");
             }
             catch (HttpRequestException ex)
             {
@@ -336,8 +354,14 @@ namespace LauncherMinecraftConsoleVersion.Core
             }
             // ----
 
-            // Création de la configuration de lancement avec la version sélectionnée
-            LaunchConfiguration configuration = new LaunchConfiguration(_versionManager.SelectedVersion);
+            // Crée un profil de joueur pour le lancement de Minecraft
+            if (_playerProfile == null)
+            {
+                Console.WriteLine("Aucun joueur authentifié. Veuillez vous connecter avant de lancer Minecraft.");
+                return;
+            }
+            LaunchConfiguration configuration = new LaunchConfiguration(_versionManager.SelectedVersion, _playerProfile);
+
             // Création des arguments de lancement à partir de la configuration
             LaunchArguments arguments = new LaunchArguments(configuration, _gameDirectory, metadata);
 

@@ -1,8 +1,9 @@
 ﻿using System;
-using System.Text.Json;
 using System.Collections.Generic;
 using System.IO;
+using System.Text.Json;
 using LauncherMinecraftConsoleVersion.Game;
+using LauncherMinecraftConsoleVersion.Player;
 
 namespace LauncherMinecraftConsoleVersion.Minecraft
 {
@@ -38,7 +39,7 @@ namespace LauncherMinecraftConsoleVersion.Minecraft
             ClasspathBuilder classpathBuilder = new ClasspathBuilder(gameDirectory);
             string classpath = classpathBuilder.BuildClasspathString(metadata);
 
-            // 2. Ajouter les arguments JVM définis dans les métadonnées.
+            // 2. Ajouter les arguments JVM.
             AddJvmArguments(metadata, gameDirectory, classpath);
 
             // 3. Définir la mémoire maximale.
@@ -46,6 +47,9 @@ namespace LauncherMinecraftConsoleVersion.Minecraft
 
             // 4. Ajouter la classe principale.
             _arguments.Add(metadata.MainClass);
+
+            // 5. Ajouter les arguments du jeu.
+            AddGameArguments(configuration, gameDirectory, metadata);
         }
         #endregion
 
@@ -104,8 +108,15 @@ namespace LauncherMinecraftConsoleVersion.Minecraft
 
             MinecraftArgumentRuleEvaluator evaluator = new MinecraftArgumentRuleEvaluator();
 
-            // Fonctionnalités activées pour ce lancement.
-            Dictionary<string, bool> features = new Dictionary<string, bool>();
+            Dictionary<string, bool> features = new Dictionary<string, bool>
+            {
+                { "has_custom_resolution", false },
+                { "is_demo_user", false },
+                { "has_quick_plays_support", false },
+                { "is_quick_play_singleplayer", false },
+                { "is_quick_play_multiplayer", false },
+                { "is_quick_play_realms", false }
+            };
 
             foreach (JsonElement element in metadata.Arguments.JVM)
             {
@@ -132,6 +143,93 @@ namespace LauncherMinecraftConsoleVersion.Minecraft
                     AddArgumentValue(argument.Value, gameDirectory, metadata, classpath);
                 }
             }
+        }
+
+        /// <summary>
+        /// Ajoute les arguments du jeu définis dans les métadonnées Minecraft.
+        /// </summary>
+        private void AddGameArguments(LaunchConfiguration configuration, GameDirectory gameDirectory, MinecraftVersionMetadata metadata)
+        {
+            if (metadata.Arguments == null)
+                return;
+
+            MinecraftArgumentRuleEvaluator evaluator = new MinecraftArgumentRuleEvaluator();
+
+            Dictionary<string, bool> features = new Dictionary<string, bool>();
+
+            foreach (JsonElement element in metadata.Arguments.Game)
+            {
+                if (element.ValueKind == JsonValueKind.String)
+                {
+                    AddGameArgumentValue(element, configuration, gameDirectory, metadata);
+                    continue;
+                }
+
+                if (element.ValueKind != JsonValueKind.Object)
+                    continue;
+
+                MinecraftArgumentRule? argument = JsonSerializer.Deserialize<MinecraftArgumentRule>(element.GetRawText());
+
+                if (argument == null)
+                    continue;
+
+                bool allowed = evaluator.IsAllowed(argument.Rules, features);
+
+                if (allowed)
+                {
+                    AddGameArgumentValue(argument.Value, configuration, gameDirectory, metadata);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Ajoute un argument du jeu après remplacement de ses variables.
+        /// </summary>
+        private void AddGameArgumentValue(JsonElement value, LaunchConfiguration configuration, GameDirectory gameDirectory, MinecraftVersionMetadata metadata)
+        {
+            if (value.ValueKind == JsonValueKind.String)
+            {
+                string? argument = value.GetString();
+
+                if (!string.IsNullOrWhiteSpace(argument))
+                {
+                    argument = ReplaceGameVariables(argument, configuration, gameDirectory, metadata);
+                    _arguments.Add(argument);
+                }
+            }
+            else if (value.ValueKind == JsonValueKind.Array)
+            {
+                foreach (JsonElement element in value.EnumerateArray())
+                {
+                    AddGameArgumentValue(element, configuration, gameDirectory, metadata);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Remplace les variables des arguments du jeu par leurs valeurs réelles.
+        /// </summary>
+        private string ReplaceGameVariables(string argument, LaunchConfiguration configuration, GameDirectory gameDirectory, MinecraftVersionMetadata metadata)
+        {
+            PlayerProfile player = configuration.Player;
+
+            argument = argument.Replace("${auth_player_name}", player.Username);
+            argument = argument.Replace("${auth_uuid}", player.UUID);
+            argument = argument.Replace("${auth_access_token}", player.AccessToken);
+            argument = argument.Replace("${user_type}", player.UserType);
+
+            argument = argument.Replace("${version_name}", metadata.Id);
+            argument = argument.Replace("${version_type}", metadata.Type);
+
+            argument = argument.Replace("${game_directory}", gameDirectory.RootPath);
+            argument = argument.Replace("${assets_root}", gameDirectory.AssetsPath);
+            argument = argument.Replace("${assets_index_name}", metadata.AssetIndex?.Id ?? metadata.Assets);
+
+            argument = argument.Replace("${user_properties}", "{}");
+            argument = argument.Replace("${clientid}", "");
+            argument = argument.Replace("${auth_xuid}", "");
+
+            return argument;
         }
         #endregion
     }

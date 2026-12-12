@@ -59,13 +59,14 @@ namespace LauncherMinecraftConsoleVersion.Player
 
             string? token = xstsResponse?.Token;
             string? userHash = xstsResponse?.DisplayClaims?.Xui?[0].UserHash;
+            string? xuid = xstsResponse?.DisplayClaims?.Xui?[0].Xuid;
 
             if (string.IsNullOrWhiteSpace(token) || string.IsNullOrWhiteSpace(userHash))
             {
                 throw new InvalidOperationException("La réponse XSTS ne contient pas les informations attendues.");
             }
 
-            return new XstsAuthenticationResult(token, userHash);
+            return new XstsAuthenticationResult(token, userHash, xuid);
         }
         #endregion
     }
@@ -76,16 +77,22 @@ namespace LauncherMinecraftConsoleVersion.Player
     public class XstsAuthenticationResult
     {
         #region Propriétés publiques
+
         public string Token { get; }
         public string UserHash { get; }
+        public string? Xuid { get; }
+
         #endregion
 
         #region Constructeur
-        public XstsAuthenticationResult(string token, string userHash)
+
+        public XstsAuthenticationResult(string token, string userHash, string? xuid)
         {
             Token = token;
             UserHash = userHash;
+            Xuid = xuid;
         }
+
         #endregion
     }
 
@@ -132,7 +139,10 @@ namespace LauncherMinecraftConsoleVersion.Player
     // Classes internes pour la sérialisation/désérialisation JSON des revendications d'utilisateur XSTS
     internal class XstsUserClaim
     {
-        [JsonPropertyName("uhs")]                                                   // Hash utilisateur unique associé à l'utilisateur XSTS
+        [JsonPropertyName("uhs")]
         public string? UserHash { get; set; }
+
+        [JsonPropertyName("xid")]
+        public string? Xuid { get; set; }
     }
 }

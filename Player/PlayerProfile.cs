@@ -6,22 +6,44 @@ namespace LauncherMinecraftConsoleVersion.Player
     /// </summary>
     public class PlayerProfile
     {
-        #region Champs publique
+        #region Propriétés publiques
+
         public string Username { get; set; }
         public string UUID { get; private set; }
-        public string AccessToken { get; set; } = "0";
+        public string AccessToken { get; set; } = string.Empty;
         public string UserType { get; set; } = "legacy";
+
+        /// <summary>
+        /// Indique si le joueur possède un profil Minecraft officiel.
+        /// </summary>
+        public bool IsPremium { get; private set; }
+
         #endregion
 
-        #region Méthodes publique
+        #region Constructeurs
+
         /// <summary>
-        /// Crée un profil joueur et génère son UUID hors ligne.
+        /// Crée un profil joueur hors ligne.
         /// </summary>
         public PlayerProfile(string username)
         {
             Username = username;
             UUID = OfflinePlayerUUID.Generate(username);
+            IsPremium = false;
         }
+
+        /// <summary>
+        /// Crée un profil joueur officiel.
+        /// </summary>
+        public PlayerProfile(string username, string uuid, string accessToken)
+        {
+            Username = username;
+            UUID = uuid;
+            AccessToken = accessToken;
+            UserType = "msa";
+            IsPremium = true;
+        }
+
         #endregion
     }
 }
