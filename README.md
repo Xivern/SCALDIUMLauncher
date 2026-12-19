@@ -1,4 +1,4 @@
-**# SCALDIUM
+# SCALDIUM
 
 **SCALDIUM** is a custom Minecraft launcher developed in C# using .NET 10. Its goal is to provide a centralized solution for preparing and launching Minecraft: Java Edition, managing game versions, and eventually simplifying the configuration required to join modded Minecraft servers.
 
