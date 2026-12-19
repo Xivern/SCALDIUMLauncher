@@ -5,6 +5,7 @@ using System.Net.Http;
 using System.Net.Http.Json;
 using System.Text.Json.Serialization;
 using System.Threading.Tasks;
+using System.Linq;
 
 namespace LauncherMinecraftConsoleVersion.Player
 {
@@ -52,31 +53,34 @@ namespace LauncherMinecraftConsoleVersion.Player
             XboxAuthenticationResponse? xboxResponse = await response.Content.ReadFromJsonAsync<XboxAuthenticationResponse>();
 
             string? token = xboxResponse?.Token;
-            string? userHash = xboxResponse?.DisplayClaims?.Xui?[0].UserHash;
+            XboxUserClaim? userClaim = xboxResponse?.DisplayClaims?.Xui?.FirstOrDefault();
+            string? userHash = userClaim?.UserHash;
+            string? xuid = userClaim?.Xuid;
 
             if (string.IsNullOrWhiteSpace(token) || string.IsNullOrWhiteSpace(userHash))
             {
                 throw new InvalidOperationException("La réponse Xbox Live ne contient pas les informations attendues.");
             }
 
-            return new XboxAuthenticationResult(token, userHash);
+            return new XboxAuthenticationResult(token, userHash, xuid);
         }
         #endregion
     }
-
 
     public class XboxAuthenticationResult
     {
         #region Champs publiques
         public string Token { get; }
         public string UserHash { get; }
+        public string? Xuid { get; }
         #endregion
 
         #region Constructeur
-        public XboxAuthenticationResult(string token, string userHash)
+        public XboxAuthenticationResult(string token, string userHash, string? xuid)
         {
             Token = token;
             UserHash = userHash;
+            Xuid = xuid;
         }
         #endregion
     }
@@ -127,7 +131,10 @@ namespace LauncherMinecraftConsoleVersion.Player
     // Classes internes pour la sérialisation/désérialisation JSON des revendications d'utilisateur Xbox Live
     internal class XboxUserClaim
     {
-        [JsonPropertyName("uhs")]                   // Hash utilisateur unique associé à l'utilisateur Xbox Live
+        [JsonPropertyName("uhs")]
         public string? UserHash { get; set; }
+
+        [JsonPropertyName("xid")]
+        public string? Xuid { get; set; }
     }
 }

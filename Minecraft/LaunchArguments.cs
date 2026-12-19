@@ -50,10 +50,31 @@ namespace LauncherMinecraftConsoleVersion.Minecraft
 
             // 5. Ajouter les arguments du jeu.
             AddGameArguments(configuration, gameDirectory, metadata);
+
+            if (ContainsUnresolvedVariables())
+            {
+                throw new InvalidOperationException("Certains arguments Minecraft contiennent des variables non remplacées.");
+            }
         }
         #endregion
 
         #region Méthodes privées
+
+        /// <summary>
+        /// Vérifie si la liste des arguments contient des variables non résolues.
+        /// </summary>
+        /// <returns></returns>
+        private bool ContainsUnresolvedVariables()
+        {
+            foreach (string argument in _arguments)
+            {
+                if (argument.Contains("${", StringComparison.Ordinal))
+                    return true;
+            }
+
+            return false;
+        }
+
         /// <summary>
         /// Ajoute un argument à la liste des arguments de lancement en remplaçant les variables par leurs valeurs réelles.
         /// </summary>
@@ -93,6 +114,8 @@ namespace LauncherMinecraftConsoleVersion.Minecraft
             argument = argument.Replace("${classpath}", classpath);
             argument = argument.Replace("${launcher_name}", "SCALDIUM");
             argument = argument.Replace("${launcher_version}", "1.0.0");
+            argument = argument.Replace("${library_directory}", gameDirectory.LibrariesPath);
+            argument = argument.Replace("${classpath_separator}", Path.PathSeparator.ToString());
 
             return argument;
         }
@@ -155,7 +178,15 @@ namespace LauncherMinecraftConsoleVersion.Minecraft
 
             MinecraftArgumentRuleEvaluator evaluator = new MinecraftArgumentRuleEvaluator();
 
-            Dictionary<string, bool> features = new Dictionary<string, bool>();
+            Dictionary<string, bool> features = new Dictionary<string, bool>
+            {
+                { "has_custom_resolution", false },
+                { "is_demo_user", false },
+                { "has_quick_plays_support", false },
+                { "is_quick_play_singleplayer", false },
+                { "is_quick_play_multiplayer", false },
+                { "is_quick_play_realms", false }
+            };
 
             foreach (JsonElement element in metadata.Arguments.Game)
             {
@@ -226,8 +257,8 @@ namespace LauncherMinecraftConsoleVersion.Minecraft
             argument = argument.Replace("${assets_index_name}", metadata.AssetIndex?.Id ?? metadata.Assets);
 
             argument = argument.Replace("${user_properties}", "{}");
-            argument = argument.Replace("${clientid}", "");
-            argument = argument.Replace("${auth_xuid}", "");
+            argument = argument.Replace("${clientid}", player.ClientId);
+            argument = argument.Replace("${auth_xuid}", player.Xuid);
 
             return argument;
         }

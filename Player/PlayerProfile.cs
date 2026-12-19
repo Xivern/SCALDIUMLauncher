@@ -1,5 +1,4 @@
-﻿
-namespace LauncherMinecraftConsoleVersion.Player
+﻿namespace LauncherMinecraftConsoleVersion.Player
 {
     /// <summary>
     /// Représente le profil d'un joueur Minecraft.
@@ -12,6 +11,8 @@ namespace LauncherMinecraftConsoleVersion.Player
         public string UUID { get; private set; }
         public string AccessToken { get; set; } = string.Empty;
         public string UserType { get; set; } = "legacy";
+        public string ClientId { get; private set; } = string.Empty;
+        public string Xuid { get; private set; } = string.Empty;
 
         /// <summary>
         /// Indique si le joueur possède un profil Minecraft officiel.
@@ -35,11 +36,13 @@ namespace LauncherMinecraftConsoleVersion.Player
         /// <summary>
         /// Crée un profil joueur officiel.
         /// </summary>
-        public PlayerProfile(string username, string uuid, string accessToken)
+        public PlayerProfile(string username, string uuid, string accessToken, string clientId, string xuid)
         {
             Username = username;
             UUID = uuid;
             AccessToken = accessToken;
+            ClientId = clientId;
+            Xuid = xuid;
             UserType = "msa";
             IsPremium = true;
         }

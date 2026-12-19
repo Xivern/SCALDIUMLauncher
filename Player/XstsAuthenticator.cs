@@ -1,9 +1,10 @@
 ﻿
 using System;
+using System.Collections.Generic;
 using System.Net.Http;
 using System.Net.Http.Json;
+using System.Text.Json;
 using System.Text.Json.Serialization;
-using System.Collections.Generic;
 using System.Threading.Tasks;
 
 namespace LauncherMinecraftConsoleVersion.Player
@@ -17,8 +18,16 @@ namespace LauncherMinecraftConsoleVersion.Player
         private static readonly HttpClient HttpClient = new HttpClient();                       // Client HTTP pour effectuer les requêtes d'authentification
         private const string XstsAuthUrl = "https://xsts.auth.xboxlive.com/xsts/authorize";     // URL de l'API d'authentification XSTS
         #endregion
-        
+
         #region Méthodes publiques
+        /// <summary>
+        /// Authentifie un utilisateur auprès du service XSTS de Xbox en utilisant un jeton Xbox Live.
+        /// </summary>
+        /// <param name="xboxLiveToken"></param>
+        /// <returns></returns>
+        /// <exception cref="ArgumentException"></exception>
+        /// <exception cref="HttpRequestException"></exception>
+        /// <exception cref="InvalidOperationException"></exception>
         public async Task<XstsAuthenticationResult> AuthenticateAsync(string xboxLiveToken)
         {
             if (string.IsNullOrWhiteSpace(xboxLiveToken))
@@ -55,7 +64,9 @@ namespace LauncherMinecraftConsoleVersion.Player
             }
 
             // Lit la réponse JSON
-            XstsAuthenticationResponse? xstsResponse = await response.Content.ReadFromJsonAsync<XstsAuthenticationResponse>();
+            string responseContent = await response.Content.ReadAsStringAsync();
+            Console.WriteLine("Réponse XSTS reçue (contenu masqué).");
+            XstsAuthenticationResponse? xstsResponse = JsonSerializer.Deserialize<XstsAuthenticationResponse>(responseContent);
 
             string? token = xstsResponse?.Token;
             string? userHash = xstsResponse?.DisplayClaims?.Xui?[0].UserHash;
@@ -67,6 +78,55 @@ namespace LauncherMinecraftConsoleVersion.Player
             }
 
             return new XstsAuthenticationResult(token, userHash, xuid);
+        }
+
+        /// <summary>
+        /// Récupère le XUID (Xbox User ID) d'un utilisateur en utilisant un jeton Xbox Live et un UserHash attendu.
+        /// </summary>
+        /// <param name="xboxLiveToken"></param>
+        /// <param name="expectedUserHash"></param>
+        /// <returns></returns>
+        /// <exception cref="ArgumentException"></exception>
+        public async Task<string?> GetXuidAsync(string xboxLiveToken, string expectedUserHash)
+        {
+            if (string.IsNullOrWhiteSpace(xboxLiveToken))
+                throw new ArgumentException("Le jeton Xbox Live est vide.", nameof(xboxLiveToken));
+
+            var request = new XstsAuthenticationRequest
+            {
+                Properties = new XstsAuthenticationProperties
+                {
+                    SandboxId = "RETAIL",
+                    UserTokens = new List<string> { xboxLiveToken }
+                },
+                RelyingParty = "http://xboxlive.com",
+                TokenType = "JWT"
+            };
+
+            using HttpRequestMessage httpRequest = new HttpRequestMessage(HttpMethod.Post, XstsAuthUrl);
+            httpRequest.Headers.Add("Accept", "application/json");
+            httpRequest.Headers.Add("x-xbl-contract-version", "1");
+            httpRequest.Content = JsonContent.Create(request);
+
+            using HttpResponseMessage response = await HttpClient.SendAsync(httpRequest);
+
+            if (!response.IsSuccessStatusCode)
+            {
+                Console.WriteLine($"Impossible de récupérer le XUID (HTTP {(int)response.StatusCode}).");
+                return null;
+            }
+
+            XstsAuthenticationResponse? xstsResponse = await response.Content.ReadFromJsonAsync<XstsAuthenticationResponse>();
+
+            XstsUserClaim? userClaim = xstsResponse?.DisplayClaims?.Xui?[0];
+
+            if (userClaim == null || userClaim.UserHash != expectedUserHash)
+            {
+                Console.WriteLine("Les informations Xbox reçues ne correspondent pas au compte connecté.");
+                return null;
+            }
+
+            return userClaim.Xuid;
         }
         #endregion
     }
