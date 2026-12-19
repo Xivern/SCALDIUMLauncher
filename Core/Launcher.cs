@@ -119,53 +119,40 @@ namespace LauncherMinecraftConsoleVersion.Core
             {
                 // ÉTAPE 1 : Microsoft
                 AuthenticationResult result = await authenticator.SignInAsync();
-
                 Console.WriteLine("Authentification Microsoft réussie !");
                 Console.WriteLine($"Compte : {result.Account.Username}");
 
                 // ÉTAPE 2 : Xbox Live
                 Console.WriteLine();
                 Console.WriteLine("Authentification auprès de Xbox Live...");
-
                 XboxAuthenticator xboxAuthenticator = new XboxAuthenticator();
                 XboxAuthenticationResult xboxResult = await xboxAuthenticator.AuthenticateAsync(result.AccessToken);
-
                 Console.WriteLine("Authentification Xbox Live réussie !");
 
                 // ÉTAPE 3 : XSTS
                 Console.WriteLine();
                 Console.WriteLine("Authentification auprès de XSTS...");
-
                 XstsAuthenticator xstsAuthenticator = new XstsAuthenticator();
                 XstsAuthenticationResult xstsResult = await xstsAuthenticator.AuthenticateAsync(xboxResult.Token);
-
                 Console.WriteLine("Authentification XSTS réussie !");
 
-                // Récupération du XUID avec une seconde requête XSTS
+                // ÉTAPE 3 Bis : Récupération du XUID avec une seconde requête XSTS
                 string? xuid = await xstsAuthenticator.GetXuidAsync(xboxResult.Token, xboxResult.UserHash);
 
                 // ÉTAPE 4 : Minecraft Services
                 Console.WriteLine();
                 Console.WriteLine("Authentification auprès de Minecraft Services...");
-
                 MinecraftAuthenticator minecraftAuthenticator = new MinecraftAuthenticator();
-
                 MinecraftAuthenticationResult minecraftResult = await minecraftAuthenticator.AuthenticateAsync(xstsResult.Token, xstsResult.UserHash);
-
                 Console.WriteLine("Authentification Minecraft réussie !");
                 Console.WriteLine($"Durée de validité du jeton : {minecraftResult.ExpiresIn} secondes");
 
-                Console.WriteLine();
-                Console.WriteLine("Les quatre étapes d'authentification ont réussi !");
+                Console.WriteLine("\nLes quatre étapes d'authentification ont réussi !");
 
                 // Récupération du profil Minecraft
-
-                Console.WriteLine();
-                Console.WriteLine("Récupération du profil Minecraft...");
-
+                Console.WriteLine("\nRécupération du profil Minecraft...");
                 MinecraftProfileManager profileManager = new MinecraftProfileManager();
                 MinecraftProfileResponse profile = await profileManager.GetProfileAsync(minecraftResult.AccessToken);
-
                 _playerProfile = new PlayerProfile(profile.Name, profile.Id, minecraftResult.AccessToken, "edffcf9b-984b-4bb2-bb26-62143fd0172a", xuid ?? string.Empty);
 
                 Console.WriteLine("Profil Minecraft récupéré !");
@@ -390,6 +377,27 @@ namespace LauncherMinecraftConsoleVersion.Core
                 startInfo.ArgumentList.Add(argument);
             }
             // ---------------------------------------------------------------------------------------------------
+
+            // Démarrage du processus Minecraft
+            Console.WriteLine();
+            Console.WriteLine("Démarrage de Minecraft...");
+
+            using Process? process = Process.Start(startInfo);
+
+            if (process == null)
+            {
+                Console.WriteLine("Impossible de démarrer le processus Minecraft.");
+                return;
+            }
+
+            Console.WriteLine($"Minecraft démarré (PID : {process.Id}).");
+            Console.WriteLine("En attente de la fermeture de Minecraft...");
+
+            // Attend la fermeture du jeu.
+            await process.WaitForExitAsync();
+
+            Console.WriteLine();
+            Console.WriteLine($"Minecraft s'est fermé. Code de sortie : {process.ExitCode}");
         }
         #endregion
     }
