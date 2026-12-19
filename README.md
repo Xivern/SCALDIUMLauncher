@@ -10,7 +10,7 @@ The initial development target is **Minecraft: Java Edition 1.21.1**, which has 
 
 ## 📋 Project Goals
 
-SCALDIUM aims to provide the following features:
+SCALDIUM aims to provide the following features: 
 
 - **Minecraft Version Management**: Retrieve, select, and prepare different Minecraft versions.
 - **Java Detection**: Check Java availability, identify its version, and locate its executable.
