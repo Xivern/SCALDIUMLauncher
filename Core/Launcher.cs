@@ -6,7 +6,6 @@ using Microsoft.Identity.Client;
 using System;
 using System.Diagnostics;
 using System.Net.Http;
-using System.Numerics;
 using System.Text.Json;
 
 namespace LauncherMinecraftConsoleVersion.Core
@@ -142,6 +141,9 @@ namespace LauncherMinecraftConsoleVersion.Core
 
                 Console.WriteLine("Authentification XSTS réussie !");
 
+                // Récupération du XUID avec une seconde requête XSTS
+                string? xuid = await xstsAuthenticator.GetXuidAsync(xboxResult.Token, xboxResult.UserHash);
+
                 // ÉTAPE 4 : Minecraft Services
                 Console.WriteLine();
                 Console.WriteLine("Authentification auprès de Minecraft Services...");
@@ -164,7 +166,7 @@ namespace LauncherMinecraftConsoleVersion.Core
                 MinecraftProfileManager profileManager = new MinecraftProfileManager();
                 MinecraftProfileResponse profile = await profileManager.GetProfileAsync(minecraftResult.AccessToken);
 
-                _playerProfile = new PlayerProfile(profile.Name, profile.Id, minecraftResult.AccessToken);
+                _playerProfile = new PlayerProfile(profile.Name, profile.Id, minecraftResult.AccessToken, "edffcf9b-984b-4bb2-bb26-62143fd0172a", xuid ?? string.Empty);
 
                 Console.WriteLine("Profil Minecraft récupéré !");
                 Console.WriteLine($"Pseudo : {_playerProfile.Username}");

@@ -239,6 +239,14 @@ namespace LauncherMinecraftConsoleVersion.Minecraft
                 Console.WriteLine("Impossible de lire les métadonnées.");
                 return null;
             }
+
+            // Vérifier si les métadonnées utilisent l'identifiant Xbox XUID.
+            bool xuidRequired = metadataJson.Contains("${auth_xuid}", StringComparison.Ordinal);
+
+            Console.WriteLine(xuidRequired
+                ? "La variable ${auth_xuid} est présente dans les métadonnées."
+                : "La variable ${auth_xuid} est absente des métadonnées.");
+
             Console.WriteLine($"Version : {metadata.Id}");
             Console.WriteLine($"Classe principale : {metadata.MainClass}");
             Console.WriteLine();
